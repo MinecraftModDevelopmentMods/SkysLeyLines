@@ -10,7 +10,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.LevelResource;
@@ -60,7 +60,7 @@ public final class LeyWorldData extends SavedData {
         // Publish only after validation, so SavedData cannot replace a failed load with defaults.
         if (existing) {
             try {
-                CompoundTag file = NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
+                CompoundTag file = NbtIo.readCompressed(path.toFile());
                 if (!file.contains("data", Tag.TAG_COMPOUND)) throw new IllegalStateException("Missing ley data root");
                 CompoundTag saved = file.getCompound("data");
                 data = load(saved, clock);
@@ -114,7 +114,7 @@ public final class LeyWorldData extends SavedData {
             Path backup = Files.createTempFile(storageDirectory, NAME + "-" + reason + "-", ".dat.bak");
             CompoundTag root = new CompoundTag();
             root.put("data", encode(new CompoundTag()));
-            NbtIo.writeCompressed(root, backup);
+            NbtIo.writeCompressed(root, backup.toFile());
         } catch (IOException failure) {
             throw new IllegalStateException("Ley ledger backup failed (" + reason + "); ledger unchanged", failure);
         }
@@ -166,7 +166,7 @@ public final class LeyWorldData extends SavedData {
         if (!preview.newRates().equals(previewMigration().newRates())) return false;
         return ledger.applyMigration(preview, Math.max(0, clock.getAsLong()), new NexusLedger.MigrationHooks() {
             @Override public boolean before(RateMigration plan) {
-                return !NeoForge.EVENT_BUS.post(new RateMigrationEvent.Pre(plan)).isCanceled();
+                return !MinecraftForge.EVENT_BUS.post(new RateMigrationEvent.Pre(plan));
             }
             @Override public void backup() {
                 if (storageDirectory == null) throw new IllegalStateException("No world backup directory");
@@ -174,12 +174,12 @@ public final class LeyWorldData extends SavedData {
                     Files.createDirectories(storageDirectory);
                     Path backup = Files.createTempFile(storageDirectory, NAME + "-before-rates-", ".dat.bak");
                     CompoundTag root = new CompoundTag(); root.put("data", encode(new CompoundTag()));
-                    NbtIo.writeCompressed(root, backup);
+                    NbtIo.writeCompressed(root, backup.toFile());
                 } catch (IOException failure) { throw new IllegalStateException("Rate migration backup failed; ledger unchanged", failure); }
             }
             @Override public void after(RateMigration plan) {
                 setDirty();
-                NeoForge.EVENT_BUS.post(new RateMigrationEvent.Post(plan));
+                MinecraftForge.EVENT_BUS.post(new RateMigrationEvent.Post(plan));
             }
             @Override public void failure(RuntimeException failure) { LogUtils.getLogger().error("Ley rate migration observer failed after commit", failure); }
         });
@@ -300,7 +300,7 @@ public final class LeyWorldData extends SavedData {
     static void require(CompoundTag tag, String key, int type) {
         if (!tag.contains(key, type)) throw new IllegalArgumentException("Missing/invalid ley field: " + key);
     }
-    @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
+    @Override public CompoundTag save(CompoundTag tag) {
         ledger.pruneRecovered(Math.max(0, clock.getAsLong()));
         return encode(tag);
     }

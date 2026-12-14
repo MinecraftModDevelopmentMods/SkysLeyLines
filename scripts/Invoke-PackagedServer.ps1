@@ -5,9 +5,18 @@ param(
     [switch]$MigrateRates,
     [string]$CandidateJar,
     [string]$AdditionalMod,
-    [string]$InstalledRuntime='D:\MinecraftMineralogy\_validation\os1211neo-41-packaged-server',
-    [string]$Java='C:\Users\johnb\.jdks\temurin-21.0.7+6\bin\java.exe'
+    [string]$InstalledRuntime='D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10',
+    [string]$Java='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
 )
+# Share immutable runtime dependencies; keep native copying for mutable data.
+$sharedRuntimeModule20261116 = 'D:/MinecraftMineralogy/.agents/powershell/SharedRuntime.psm1'
+if (Test-Path -LiteralPath $sharedRuntimeModule20261116 -PathType Leaf) {
+    Import-Module $sharedRuntimeModule20261116 -ErrorAction Stop
+} else {
+    Set-Alias -Name Copy-SharedRuntimeItem -Value Copy-Item -Scope Script
+}
+
+
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
 $build=[IO.Path]::GetFullPath((Join-Path $project 'build'))
@@ -19,9 +28,9 @@ $jar=if($CandidateJar){[IO.Path]::GetFullPath($CandidateJar)}else{Join-Path $pro
 if($Phase -eq 'fresh') {
     if(Test-Path -LiteralPath $run){throw 'Use a new run name; existing validation evidence is protected'}
     New-Item -ItemType Directory -Path (Join-Path $run 'mods') -Force | Out-Null
-    Copy-Item -LiteralPath $jar -Destination (Join-Path $run 'mods')
-    if($Probe){Copy-Item -LiteralPath (Join-Path $project "build\validation-tools\SkysLeyLines-$version-runtime-probe.jar") -Destination (Join-Path $run 'mods')}
-    if($AdditionalMod){Copy-Item -LiteralPath $AdditionalMod -Destination (Join-Path $run 'mods')}
+    Copy-SharedRuntimeItem -LiteralPath $jar -Destination (Join-Path $run 'mods')
+    if($Probe){Copy-SharedRuntimeItem -LiteralPath (Join-Path $project "build\validation-tools\SkysLeyLines-$version-runtime-probe.jar") -Destination (Join-Path $run 'mods')}
+    if($AdditionalMod){Copy-SharedRuntimeItem -LiteralPath $AdditionalMod -Destination (Join-Path $run 'mods')}
     'eula=true' | Set-Content -LiteralPath (Join-Path $run 'eula.txt')
     @('level-seed=-4965128775892001975','level-name=world','online-mode=false','server-ip=127.0.0.1',
         'server-port=0','view-distance=2','simulation-distance=2','spawn-protection=0',
@@ -31,10 +40,10 @@ if($Phase -eq 'fresh') {
     $installedJar=Join-Path (Join-Path $run 'mods') (Split-Path $jar -Leaf)
     if((Get-FileHash -LiteralPath $jar).Hash -ne (Get-FileHash -LiteralPath $installedJar).Hash){throw 'Reload jar differs from fresh-start candidate'}
     $previous=Join-Path $run 'logs'
-    if(Test-Path -LiteralPath $previous){Copy-Item -LiteralPath $previous -Destination (Join-Path $run 'fresh-logs') -Recurse}
+    if(Test-Path -LiteralPath $previous){Copy-SharedRuntimeItem -LiteralPath $previous -Destination (Join-Path $run 'fresh-logs') -Recurse}
 }
 $libraryRoot=([IO.Path]::GetFullPath((Join-Path $InstalledRuntime 'libraries'))).Replace('\','/')
-$source=Join-Path $InstalledRuntime 'libraries\net\neoforged\neoforge\21.1.247\win_args.txt'
+$source=Join-Path $InstalledRuntime 'libraries\net\minecraftforge\forge\1.20.1-47.4.10\win_args.txt'
 $lines=Get-Content -LiteralPath $source
 $arguments=foreach($line in $lines){
     $expanded=$line.Replace('libraries/',$libraryRoot+'/').Replace('-DlibraryDirectory=libraries','-DlibraryDirectory='+$libraryRoot)

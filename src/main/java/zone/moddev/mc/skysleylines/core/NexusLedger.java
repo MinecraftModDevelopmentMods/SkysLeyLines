@@ -57,7 +57,7 @@ public final class NexusLedger {
     public int scaledCapacity(int base) { return scaledCapacity(base, capacityScale); }
     private static int scaledCapacity(int base, int scale) {
         long rounded = ((long) base * scale + CAPACITY_SCALE_ONE / 2) / CAPACITY_SCALE_ONE;
-        return (int) Math.clamp(rounded, 1, MAX_CAPACITY);
+        return (int) net.minecraft.util.Mth.clamp(rounded, 1, MAX_CAPACITY);
     }
     public Map<NexusId, Balance> entries() { return Collections.unmodifiableMap(new TreeMap<>(balances)); }
     public Map<ResourceLocation, MagicAmount> rates() { return Collections.unmodifiableMap(new TreeMap<>(rates)); }

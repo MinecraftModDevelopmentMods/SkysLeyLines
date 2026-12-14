@@ -15,14 +15,14 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
 import zone.moddev.mc.skysleylines.api.*;
 import zone.moddev.mc.skysleylines.core.LeyNetwork;
 import zone.moddev.mc.skysleylines.core.NexusLedger;
 import static zone.moddev.mc.skysleylines.server.NexusPins.State.*;
 
 final class NexusPinCommands {
-    private static final ResourceLocation RECOVERY = ResourceLocation.parse("skysleylines:pin_recovery");
+    private static final ResourceLocation RECOVERY = new ResourceLocation("skysleylines:pin_recovery");
     private NexusPinCommands() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> root() {
@@ -131,11 +131,11 @@ final class NexusPinCommands {
             var status = data.ledger().recover(pin.nexus().id(), pin.position(), destination.nexus().id(), pos,
                     destination.nexus().capacity(data.profile()), level.getGameTime(), currency, units, consumer, new NexusLedger.RecoveryHooks() {
                         @Override public boolean before(NexusRecoveryEvent.Receipt receipt) {
-                            return !NeoForge.EVENT_BUS.post(new NexusRecoveryEvent.Pre(level, receipt)).isCanceled();
+                            return !MinecraftForge.EVENT_BUS.post(new NexusRecoveryEvent.Pre(level, receipt));
                         }
                         @Override public void after(NexusRecoveryEvent.Receipt receipt) {
                             data.setDirty();
-                            NeoForge.EVENT_BUS.post(new NexusRecoveryEvent.Post(level, receipt));
+                            MinecraftForge.EVENT_BUS.post(new NexusRecoveryEvent.Post(level, receipt));
                         }
                         @Override public void failure(RuntimeException failure) {
                             LogUtils.getLogger().error("Pin recovery listener failed", failure);

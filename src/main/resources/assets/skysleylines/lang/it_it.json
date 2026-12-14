@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "Crea prima un’anteprima corrispondente.",
   "command.skysleylines.rates.applied": "Migrazione applicata. Copia del registro precedente in world/data.",
   "command.skysleylines.rates.stale": "Migrazione annullata o anteprima scaduta. Creane un’altra.",
-  "command.skysleylines.rates.failed": "Migrazione rifiutata. Il registro resta intatto: %s"
+  "command.skysleylines.rates.failed": "Migrazione rifiutata. Il registro resta intatto: %s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "先に一致する移行プレビューを作成してください。",
   "command.skysleylines.rates.applied": "レート移行を適用しました。以前の台帳は world/data にバックアップしました。",
   "command.skysleylines.rates.stale": "移行が取り消されたか、プレビューが古くなりました。新しく作成してください。",
-  "command.skysleylines.rates.failed": "移行は拒否されました。台帳に変更はありません：%s"
+  "command.skysleylines.rates.failed": "移行は拒否されました。台帳に変更はありません：%s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

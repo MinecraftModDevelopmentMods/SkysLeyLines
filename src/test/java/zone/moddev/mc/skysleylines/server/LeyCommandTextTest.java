@@ -8,7 +8,7 @@ import java.util.Optional;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.packs.PackLocationInfo;
+
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.PackSource;
@@ -21,8 +21,7 @@ class LeyCommandTextTest {
         assertEquals("Recovered 9007199254740993 pack:aether as 3/2 raw at nexus node", message.getString());
 
         var originalLanguage = Language.getInstance();
-        var location = new PackLocationInfo("test", Component.literal("test"), PackSource.DEFAULT, Optional.empty());
-        var pack = new PathPackResources(location, Path.of("src/main/resources"));
+        var pack = new PathPackResources("test", Path.of("src/main/resources"), false);
         try (var resources = new MultiPackResourceManager(PackType.CLIENT_RESOURCES, List.of(pack))) {
             Language.inject(ClientLanguage.loadFrom(resources, List.of("en_us", "ja_jp"), false));
             assertEquals("node のネクサスでpack:aetherを9007199254740993単位回収し、未変換魔力3/2に戻しました。", message.getString());

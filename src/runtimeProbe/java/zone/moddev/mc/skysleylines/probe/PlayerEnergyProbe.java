@@ -2,13 +2,13 @@ package zone.moddev.mc.skysleylines.probe;
 
 import java.util.UUID;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.server.ServerStartedEvent;
 import zone.moddev.mc.skysleylines.api.*;
 import zone.moddev.mc.skysleylines.api.PlayerPowerService.Settings;
 
 final class PlayerEnergyProbe {
-    private static final ResourceLocation AETHER = ResourceLocation.parse("leyruntimeprobe:aether");
+    private static final ResourceLocation AETHER = new ResourceLocation("leyruntimeprobe:aether");
     private static final PowerRequest.Consumer ACCEPT = source("player_probe");
     private static final PowerRequest.Consumer DENY = source("deny_player_probe");
 
@@ -25,7 +25,7 @@ final class PlayerEnergyProbe {
         var power = LeyLinesApi.playerPower(server);
         var player = UUID.randomUUID();
         int[] checks = {0};
-        NeoForge.EVENT_BUS.addListener((PlayerPowerEvent.Pre pre) -> {
+        MinecraftForge.EVENT_BUS.addListener((PlayerPowerEvent.Pre pre) -> {
             if (!pre.receipt().consumer().equals(DENY)) return;
             require(node.convertAt(x, y, z, AETHER, MagicAmount.ONE, ACCEPT).status()
                     == PowerResult.Status.REENTRANT, "Nested node write from wallet Pre");
@@ -34,7 +34,7 @@ final class PlayerEnergyProbe {
             checks[0]++;
             pre.setCanceled(true);
         });
-        NeoForge.EVENT_BUS.addListener((NexusTransactionEvent.Pre pre) -> {
+        MinecraftForge.EVENT_BUS.addListener((NexusTransactionEvent.Pre pre) -> {
             if (!pre.proposed().request().consumer().equals(ACCEPT)) return;
             require(power.setBalance(player, AETHER, 1, ACCEPT).status()
                     == PlayerPowerService.Status.REENTRANT, "Nested wallet write from nexus Pre");
@@ -52,7 +52,7 @@ final class PlayerEnergyProbe {
     }
 
     private static PowerRequest.Consumer source(String path) {
-        return new PowerRequest.Consumer(ResourceLocation.fromNamespaceAndPath("leyruntimeprobe", path));
+        return new PowerRequest.Consumer(new ResourceLocation("leyruntimeprobe", path));
     }
 
     private static void require(boolean condition, String message) {

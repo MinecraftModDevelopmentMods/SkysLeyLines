@@ -3,21 +3,20 @@ package zone.moddev.mc.skysleylines.network;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import net.minecraft.resources.ResourceLocation;
 
 /** A single reading sent to the operator who used the meter. Ledger amounts are exact text. */
 public record LeyMeterPayload(ResourceLocation dimension, BlockPos position, boolean active,
                               double naturalStrength, double lineStrength, double nexusStrength,
-                              double verticalFactor, double dimensionalResistance, Reserve reserve)
-        implements CustomPacketPayload {
+                              double verticalFactor, double dimensionalResistance, Reserve reserve) {
     public static final int MAX_CURRENCIES = 512;
     public static final int MAX_TEXT = 256;
-    public static final Type<LeyMeterPayload> TYPE = new Type<>(ResourceLocation.parse("skysleylines:ley_meter"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, LeyMeterPayload> CODEC =
-            StreamCodec.of(LeyMeterPayload::write, LeyMeterPayload::read);
+    public static final ResourceLocation TYPE = new ResourceLocation("skysleylines:ley_meter");
+    public static final PacketCodec<LeyMeterPayload> CODEC =
+            PacketCodec.of(LeyMeterPayload::write, LeyMeterPayload::read);
 
     public record Currency(String id, long balance, String rate, boolean installed) {}
 
@@ -29,7 +28,7 @@ public record LeyMeterPayload(ResourceLocation dimension, BlockPos position, boo
         }
     }
 
-    private static void write(RegistryFriendlyByteBuf buf, LeyMeterPayload value) {
+    private static void write(FriendlyByteBuf buf, LeyMeterPayload value) {
         buf.writeResourceLocation(value.dimension);
         buf.writeBlockPos(value.position);
         buf.writeBoolean(value.active);
@@ -57,13 +56,13 @@ public record LeyMeterPayload(ResourceLocation dimension, BlockPos position, boo
         buf.writeVarInt(reserve.omitted);
     }
 
-    private static LeyMeterPayload read(RegistryFriendlyByteBuf buf) {
+    private static LeyMeterPayload read(FriendlyByteBuf buf) {
         return new LeyMeterPayload(buf.readResourceLocation(), buf.readBlockPos(), buf.readBoolean(), buf.readDouble(),
                 buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(),
                 buf.readBoolean() ? readReserve(buf) : null);
     }
 
-    private static Reserve readReserve(RegistryFriendlyByteBuf buf) {
+    private static Reserve readReserve(FriendlyByteBuf buf) {
         String id = buf.readUtf(MAX_TEXT);
         double strength = buf.readDouble();
         String raw = buf.readUtf(MAX_TEXT), total = buf.readUtf(MAX_TEXT);
@@ -76,6 +75,4 @@ public record LeyMeterPayload(ResourceLocation dimension, BlockPos position, boo
         }
         return new Reserve(id, strength, raw, total, capacity, recharge, currencies, buf.readVarInt());
     }
-
-    @Override public Type<LeyMeterPayload> type() { return TYPE; }
 }

@@ -12,7 +12,7 @@ import java.util.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
-import net.neoforged.fml.loading.FMLPaths;
+import net.minecraftforge.fml.loading.FMLPaths;
 import zone.moddev.mc.skysleylines.api.MagicAmount;
 import zone.moddev.mc.skysleylines.api.PlayerPowerService.DeathMode;
 import zone.moddev.mc.skysleylines.api.PlayerPowerService.Settings;
@@ -40,7 +40,7 @@ final class PlayerEnergyPolicy {
         var resources = server.getResourceManager().listResources(DIRECTORY, id -> id.getPath().endsWith(".json"));
         for (var entry : new TreeMap<>(resources).entrySet()) {
             var id = entry.getKey();
-            var currency = ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
+            var currency = new ResourceLocation(id.getNamespace(),
                     id.getPath().substring(DIRECTORY.length() + 1, id.getPath().length() - 5));
             try (var reader = entry.getValue().openAsReader()) {
                 data.put(currency, checked(parse(reader)));

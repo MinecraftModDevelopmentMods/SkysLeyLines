@@ -16,8 +16,8 @@ class ResourceTest {
                 assertTrue(JsonParser.parseString(Files.readString(path)).isJsonObject(),path.toString());
             }
         }
-        var recipe=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/skysleylines/recipe/dowsing_rods.json"))).getAsJsonObject();
-        assertEquals("skysleylines:dowsing_rods",recipe.getAsJsonObject("result").get("id").getAsString());
+        var recipe=JsonParser.parseString(Files.readString(Path.of("src/main/resources/data/skysleylines/recipes/dowsing_rods.json"))).getAsJsonObject();
+        assertEquals("skysleylines:dowsing_rods",recipe.getAsJsonObject("result").get("item").getAsString());
         assertEquals(4,recipe.getAsJsonArray("ingredients").size());
         assertFalse(Files.exists(Path.of("src/main/resources/data/skysleylines/worldgen")));
     }

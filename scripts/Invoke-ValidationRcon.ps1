@@ -1,4 +1,5 @@
-param([Parameter(Mandatory=$true)][string]$RunDirectory)
+param([Parameter(Mandatory=$true)][string]$RunDirectory,
+      [string[]]$Commands=@('skysleylines sample 1166 49 -743','save-all flush','stop'))
 $ErrorActionPreference='Stop'
 $project=[IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $run=[IO.Path]::GetFullPath($RunDirectory)
@@ -34,7 +35,7 @@ function Read-Packet {
 try {
     Write-Packet 1 3 $settings['rcon.password']
     do {$reply=Read-Packet; if($reply.id -eq -1){throw 'RCON authentication failed'}} while($reply.type -ne 2)
-    foreach($command in @('skysleylines sample 1166 49 -743','save-all flush','stop')){
+    foreach($command in $Commands){
         Write-Packet 2 2 $command
         $reply=Read-Packet
         if($reply.id -ne 2){throw 'Unexpected RCON response identity'}

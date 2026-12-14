@@ -1,20 +1,20 @@
 package zone.moddev.mc.skysleylines.network;
 
 import java.util.ArrayList;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+
+
 import net.minecraft.resources.ResourceLocation;
 import zone.moddev.mc.skysleylines.api.LeyVisionStyle;
 import zone.moddev.mc.skysleylines.core.VisionGeometry;
 
 /** Clientbound only. An empty patch clears any previous view. */
-public record VisionPayload(ResourceLocation dimension, VisionGeometry geometry, LeyVisionStyle style) implements CustomPacketPayload {
-    public static final Type<VisionPayload> TYPE = new Type<>(ResourceLocation.parse("skysleylines:vision"));
-    public static final StreamCodec<RegistryFriendlyByteBuf, VisionPayload> CODEC =
-            StreamCodec.of(VisionPayload::write, VisionPayload::read);
+public record VisionPayload(ResourceLocation dimension, VisionGeometry geometry, LeyVisionStyle style) {
+    public static final ResourceLocation TYPE = new ResourceLocation("skysleylines:vision");
+    public static final PacketCodec<VisionPayload> CODEC =
+            PacketCodec.of(VisionPayload::write, VisionPayload::read);
 
-    private static void write(RegistryFriendlyByteBuf buffer, VisionPayload payload) {
+    private static void write(FriendlyByteBuf buffer, VisionPayload payload) {
         var geometry = payload.geometry;
         buffer.writeResourceLocation(payload.dimension);
         buffer.writeEnum(payload.style.pattern());
@@ -42,7 +42,7 @@ public record VisionPayload(ResourceLocation dimension, VisionGeometry geometry,
         }
     }
 
-    private static VisionPayload read(RegistryFriendlyByteBuf buffer) {
+    private static VisionPayload read(FriendlyByteBuf buffer) {
         var dimension = buffer.readResourceLocation();
         var style = new LeyVisionStyle(buffer.readEnum(LeyVisionStyle.Pattern.class), buffer.readInt(),
                 buffer.readInt(), buffer.readFloat(), buffer.readFloat());
@@ -62,6 +62,4 @@ public record VisionPayload(ResourceLocation dimension, VisionGeometry geometry,
         }
         return new VisionPayload(dimension, new VisionGeometry(width, reaches, crossings), style);
     }
-
-    @Override public Type<VisionPayload> type() { return TYPE; }
 }

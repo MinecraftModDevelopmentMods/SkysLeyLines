@@ -13,8 +13,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import zone.moddev.mc.skysleylines.api.*;
 import zone.moddev.mc.skysleylines.core.LeySaveLimits;
 import zone.moddev.mc.skysleylines.core.NexusLedger;
@@ -50,7 +50,7 @@ public final class PlayerEnergy implements PlayerPowerService {
     }
 
     static PowerRequest.Consumer system(String path) {
-        return new PowerRequest.Consumer(ResourceLocation.fromNamespaceAndPath("skysleylines", path));
+        return new PowerRequest.Consumer(new ResourceLocation("skysleylines", path));
     }
     void checkThread() {
         if (!server.isSameThread()) throw new IllegalStateException("Player power requires the server thread");
@@ -159,14 +159,14 @@ public final class PlayerEnergy implements PlayerPowerService {
                 Optional.ofNullable(drop), changes, Optional.ofNullable(before), Optional.ofNullable(after), Optional.ofNullable(anchor));
     }
     private Status before(Receipt receipt) {
-        try { return NeoForge.EVENT_BUS.post(new PlayerPowerEvent.Pre(server, receipt)).isCanceled() ? CANCELLED : SUCCESS; }
+        try { return MinecraftForge.EVENT_BUS.post(new PlayerPowerEvent.Pre(server, receipt)) ? CANCELLED : SUCCESS; }
         catch (RuntimeException failure) {
             LogUtils.getLogger().error("Player power protection check failed", failure);
             return CHECK_FAILED;
         }
     }
     private void post(Receipt receipt) {
-        try { NeoForge.EVENT_BUS.post(new PlayerPowerEvent.Post(server, receipt)); }
+        try { MinecraftForge.EVENT_BUS.post(new PlayerPowerEvent.Post(server, receipt)); }
         catch (RuntimeException failure) { LogUtils.getLogger().error("Player power observer failed after commit", failure); }
     }
     private Status prepareSave() {
@@ -249,7 +249,7 @@ public final class PlayerEnergy implements PlayerPowerService {
             @Override public boolean before(PowerResult.Receipt proposed) {
                 receipt = receipt(operation, currency, amount, consumer, proposed.nexus(), null,
                         changes, proposed.before(), proposed.after(), GlobalPos.of(level.dimension(), pos));
-                if (NeoForge.EVENT_BUS.post(new NexusTransactionEvent.Pre(level, proposed)).isCanceled()) return false;
+                if (MinecraftForge.EVENT_BUS.post(new NexusTransactionEvent.Pre(level, proposed))) return false;
                 denied = PlayerEnergy.this.before(receipt);
                 if (denied == SUCCESS && withdraw) denied = prepareSave();
                 return denied == SUCCESS;
@@ -258,7 +258,7 @@ public final class PlayerEnergy implements PlayerPowerService {
                 if (withdraw) data.put(player, currency, credit);
                 world.setDirty();
                 post(receipt);
-                NeoForge.EVENT_BUS.post(new NexusTransactionEvent.Post(level, committed));
+                MinecraftForge.EVENT_BUS.post(new NexusTransactionEvent.Post(level, committed));
             }
             @Override public void failure(RuntimeException failure) {
                 LogUtils.getLogger().error("Nexus listener failed during player power operation", failure);
@@ -278,7 +278,7 @@ public final class PlayerEnergy implements PlayerPowerService {
 
     void jobFinished(Job job) {
         ledger.exclusive(false, () -> {
-            try { NeoForge.EVENT_BUS.post(new PlayerPowerEvent.JobFinished(server, job)); }
+            try { MinecraftForge.EVENT_BUS.post(new PlayerPowerEvent.JobFinished(server, job)); }
             catch (RuntimeException failure) { LogUtils.getLogger().error("Energy job observer failed", failure); }
             return true;
         });

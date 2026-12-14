@@ -32,7 +32,7 @@ concurrency:
 jobs:
   verify:
     name: Verify the merged build
-    if: github.repository == 'MinecraftModDevelopmentMods/SkysLeyLines' && github.ref == 'refs/heads/master-1.21.1-neo'
+    if: github.repository == 'MinecraftModDevelopmentMods/SkysLeyLines' && github.ref == 'refs/heads/master-1.20.1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -52,7 +52,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID" | jq -e \
             --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
             .path == ".github/workflows/ci.yml" and .event == "push" and
-            .head_repository.full_name == $repo and .head_branch == "master-1.21.1-neo" and
+            .head_repository.full_name == $repo and .head_branch == "master-1.20.1" and
             .head_sha == $sha and .conclusion == "success"
           '
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^mod_version=//p' gradle.properties)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.121012$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.120011$ ]]
           jar="SkysLeyLines-$version.jar"
           [[ "$TESTED_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]
           cmp CHANGELOG.md "$RUNNER_TEMP/release/CHANGELOG.md"
@@ -91,7 +91,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
-          java-version: '21.0.7+6.0.LTS'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
         with:
@@ -166,9 +166,9 @@ jobs:
           cd "$RUNNER_TEMP/release"
           sha256sum --check --strict SHA256SUMS
           printf '%s  %s\n' "${TESTED_SHA256,,}" "$JAR" | sha256sum --check --strict
-          jq -n --rawfile changelog CHANGELOG.md --arg name "Sky's Ley Lines $VERSION (NeoForge)" \
+          jq -n --rawfile changelog CHANGELOG.md --arg name "Sky's Ley Lines $VERSION (Forge)" \
             '{displayName: $name, changelog: $changelog, changelogType: "markdown", releaseType: "beta",
-              gameVersionNames: ["1.21.1", "NeoForge", "Java 21", "Client", "Server"]}' > curseforge-metadata.json
+              gameVersionNames: ["1.20.1", "Forge", "Java 17", "Client", "Server"]}' > curseforge-metadata.json
           response="$(curl --silent --show-error --fail-with-body --max-time 180 \
             -H "X-Api-Token: $CURSEFORGE_TOKEN" -F 'metadata=<curseforge-metadata.json' -F "file=@$JAR" \
             https://minecraft.curseforge.com/api/projects/1783346/upload-file)"

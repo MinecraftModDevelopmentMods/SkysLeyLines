@@ -14,8 +14,8 @@ import zone.moddev.mc.skysleylines.core.NexusLedger;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerEnergyTest {
-    private static final ResourceLocation AETHER = ResourceLocation.parse("test:aether");
-    private static final ResourceLocation MANA = ResourceLocation.parse("test:mana");
+    private static final ResourceLocation AETHER = new ResourceLocation("test:aether");
+    private static final ResourceLocation MANA = new ResourceLocation("test:mana");
     private static final NexusId NODE = new NexusId("minecraft:overworld", 0, 0, 1, 1);
     private static final long EXACT = 9_007_199_254_740_993L;
 
@@ -45,29 +45,28 @@ class PlayerEnergyTest {
         var drop = UUID.randomUUID();
         energy.put(player, AETHER, new PlayerEnergyData.StoredPool(new Settings(false, 4, MagicAmount.fraction(1, 3)), EXACT));
         energy.put(player, MANA, new PlayerEnergyData.StoredPool(new Settings(true, 9, null), 0));
-        energy.drops.put(drop, new PlayerEnergyData.Drop(player, ResourceLocation.parse("minecraft:the_nether"),
+        energy.drops.put(drop, new PlayerEnergyData.Drop(player, new ResourceLocation("minecraft:the_nether"),
                 new Vec3(1.25, 74, -0.5), 6000, true, Map.of(AETHER, 100L, MANA, 1L)));
-        var tag = data.save(new CompoundTag(), null);
+        var tag = data.save(new CompoundTag());
         assertEquals(3, tag.getInt("schema"));
         tag.putInt("schema", 4);
         tag.put("playerEnergy", energy.write());
         var compressed = new ByteArrayOutputStream();
         NbtIo.writeCompressed(tag, compressed);
-        var restored = LeyWorldData.load(NbtIo.readCompressed(new ByteArrayInputStream(compressed.toByteArray()),
-                NbtAccounter.unlimitedHeap()), () -> 0);
+        var restored = LeyWorldData.load(NbtIo.readCompressed(new ByteArrayInputStream(compressed.toByteArray())), () -> 0);
         restored.configureCurrencies(Map.of(MANA, MagicAmount.ONE));
         assertEquals(200, restored.ledger().rechargeTicks());
         assertFalse(restored.ledger().activeCurrencies().contains(AETHER));
         assertEquals(energy.players, restored.playerEnergy.players);
         assertEquals(energy.drops, restored.playerEnergy.drops);
-        assertEquals(tag, restored.save(new CompoundTag(), null));
+        assertEquals(tag, restored.save(new CompoundTag()));
     }
 
     @Test void absentBackupCannotUpgradeTheSaveAndMalformedPlayerDataFailsClosed() {
         var data = new LeyWorldData(LeyProfile.DEFAULT, () -> 0);
-        var tag = data.save(new CompoundTag(), null);
+        var tag = data.save(new CompoundTag());
         assertThrows(IllegalStateException.class, data::preparePlayerSave);
-        assertEquals(tag, data.save(new CompoundTag(), null));
+        assertEquals(tag, data.save(new CompoundTag()));
         tag.putInt("schema", 4);
         tag.putInt("effectiveRechargeTicks", data.ledger().rechargeTicks());
         assertThrows(IllegalArgumentException.class, () -> LeyWorldData.load(tag, () -> 0));
@@ -82,7 +81,7 @@ class PlayerEnergyTest {
         assertTrue(ledger.exclusive(false, () -> {
             assertEquals(PowerResult.Status.REENTRANT, ledger.transact(NODE, 10, 0,
                     new PowerRequest(0, 0, 0, PowerRequest.Operation.SPEND, AETHER, MagicAmount.ONE,
-                            new PowerRequest.Consumer(ResourceLocation.parse("test:guard"))), NexusLedger.NO_HOOKS).status());
+                            new PowerRequest.Consumer(new ResourceLocation("test:guard"))), NexusLedger.NO_HOOKS).status());
             assertThrows(IllegalArgumentException.class, () -> ledger.prepareDeposit(NODE, 10, 0, AETHER, 3));
             var commit = ledger.prepareDeposit(NODE, 10, 0, AETHER, 2);
             assertEquals(1, ledger.quote(NODE, 10, 0).currency(AETHER));

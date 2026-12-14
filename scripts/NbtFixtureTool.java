@@ -7,7 +7,7 @@ public final class NbtFixtureTool {
         Path file=Path.of(args[1]).toAbsolutePath().normalize();
         Path allowed=Path.of(args[2]).toAbsolutePath().normalize();
         if(!file.startsWith(allowed)) throw new IllegalArgumentException("Fixture escaped validation root");
-        CompoundTag root=NbtIo.readCompressed(file,NbtAccounter.unlimitedHeap());
+        CompoundTag root=NbtIo.readCompressed(file.toFile());
         if(args[0].equals("inspect-ley")) {
             System.out.println(root.getCompound("data"));
             return;
@@ -26,19 +26,33 @@ public final class NbtFixtureTool {
             data.putBoolean("raining",false); data.putBoolean("thundering",false);
             data.getCompound("GameRules").putString("doDaylightCycle","false");
             CompoundTag player=data.getCompound("Player");
+            data.put("Player", player);
+            player.putString("Dimension", "minecraft:overworld");
+            player.putInt("playerGameType", 1);
+            player.putFloat("Health", 20);
+            player.putInt("foodLevel", 20);
             ListTag pos=new ListTag();
             pos.add(DoubleTag.valueOf(Double.parseDouble(args[3])));
             pos.add(DoubleTag.valueOf(Double.parseDouble(args[4])));
             pos.add(DoubleTag.valueOf(Double.parseDouble(args[5])));
             player.put("Pos",pos);
-            ListTag rotation=new ListTag(); rotation.add(FloatTag.valueOf(0)); rotation.add(FloatTag.valueOf(15));
+            ListTag rotation=new ListTag(); rotation.add(FloatTag.valueOf(180)); rotation.add(FloatTag.valueOf(15));
             player.put("Rotation",rotation);
-            player.getCompound("abilities").putBoolean("flying",true);
-            player.getCompound("abilities").putBoolean("mayfly",true);
+            CompoundTag abilities=player.getCompound("abilities");
+            abilities.putBoolean("flying",true); abilities.putBoolean("mayfly",true);
+            abilities.putBoolean("instabuild",true); abilities.putBoolean("invulnerable",true);
+            abilities.putFloat("flySpeed", 0.05F); abilities.putFloat("walkSpeed",0.1F);
+            player.put("abilities", abilities);
+            ListTag inventory=new ListTag();
+            for(int slot=0;slot<2;slot++) {
+                CompoundTag item=new CompoundTag(); item.putByte("Slot",(byte)slot); item.putByte("Count",(byte)1);
+                item.putString("id",slot==0?"skysleylines:dowsing_rods":"skysleylines:ley_meter"); inventory.add(item);
+            }
+            player.put("Inventory",inventory); player.putInt("SelectedItemSlot",0);
         } else if(args[0].equals("unsupported")) {
             root.getCompound("data").putInt("schema",99);
         } else throw new IllegalArgumentException("Unknown fixture mode");
-        NbtIo.writeCompressed(root,file);
+        NbtIo.writeCompressed(root,file.toFile());
         System.out.println("Prepared disposable "+args[0]+" fixture: "+file);
     }
 }

@@ -1,13 +1,14 @@
 package zone.moddev.mc.skysleylines.api;
 
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraft.server.level.ServerLevel;
 
-/** Fired synchronously on NeoForge.EVENT_BUS on the server thread. Queries are allowed; nested mutations are rejected. */
+/** Fired synchronously on MinecraftForge.EVENT_BUS on the server thread. Queries are allowed; nested mutations are rejected. */
 public final class NexusTransactionEvent {
     private NexusTransactionEvent() {}
-    public static final class Pre extends Event implements ICancellableEvent {
+    @Cancelable
+    public static final class Pre extends Event {
         private final ServerLevel level;
         private final PowerResult.Receipt proposed;
         public Pre(ServerLevel level, PowerResult.Receipt proposed) { this.level = level; this.proposed = proposed; }

@@ -1,10 +1,11 @@
-param([string]$RunName='energy-unsupported-r1')
+param([string]$RunName='forge-unsupported-r1', [string]$SourceRunName='forge-ordinary-01')
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
 if($RunName -notmatch '^[a-z0-9-]+$'){throw 'Invalid fixture name'}
 $target=Join-Path $project ('build\validation\'+$RunName)
 if(Test-Path -LiteralPath $target){throw 'Existing negative-control evidence is protected'}
-$source=Join-Path $project 'build\validation\packaged-ordinary-r2'
+if($SourceRunName -notmatch '^[a-z0-9-]+$'){throw 'Invalid source fixture name'}
+$source=Join-Path $project ('build\validation\'+$SourceRunName)
 New-Item -ItemType Directory -Path (Join-Path $target 'mods') -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'world') -Destination (Join-Path $target 'world') -Recurse
 foreach($name in @('eula.txt','server.properties','server.args')){
@@ -12,7 +13,7 @@ foreach($name in @('eula.txt','server.properties','server.args')){
 }
 $version=(Get-Content -LiteralPath (Join-Path $project 'gradle.properties') | Where-Object {$_ -match '^mod_version='}).Split('=')[1]
 Copy-Item -LiteralPath (Join-Path $project "build\libs\SkysLeyLines-$version.jar") -Destination (Join-Path $target 'mods')
-$java='C:\Users\johnb\.jdks\temurin-21.0.7+6\bin\java.exe'
+$java='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
 $cp=(Get-Content -LiteralPath (Join-Path $project 'build\validation-tools\nbt-classpath.txt') -Raw).Trim()
 $data=Join-Path $target 'world\data\skysleylines.dat'
 & $java -cp $cp NbtFixtureTool unsupported $data (Join-Path $project 'build\validation')

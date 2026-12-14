@@ -2,13 +2,13 @@ package zone.moddev.mc.skysleylines.client;
 
 import java.util.List;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import zone.moddev.mc.skysleylines.api.LeyVisionStyle;
 import zone.moddev.mc.skysleylines.client.LeyVisionClient.Plume;
@@ -21,21 +21,30 @@ final class LeyVisionRenderer {
     private static final int WHITE_BLUE = 0xD5FAFF;
     private static final int VIOLET = 0xA16AFF;
     private static final int LAVENDER = 0xE5C9FF;
-    private static final RenderType ENERGY = RenderType.create("skysleylines_vision", DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.QUADS, 65_536, RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_LIGHTNING_SHADER)
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .createCompositeState(false));
-    private static ByteBufferBuilder storage;
+    private static final RenderType ENERGY = EnergyType.createEnergy();
+    /** Accesses protected vanilla render states without widening Minecraft's access. */
+    private abstract static class EnergyType extends RenderType {
+        private EnergyType() {
+            super("skysleylines_vision", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+                    65_536, false, false, () -> {}, () -> {});
+        }
+        private static RenderType createEnergy() {
+            return create("skysleylines_vision", DefaultVertexFormat.POSITION_COLOR,
+                    VertexFormat.Mode.QUADS, 65_536, false, false, CompositeState.builder()
+                            .setShaderState(RENDERTYPE_LIGHTNING_SHADER)
+                            .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                            .setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE).createCompositeState(false));
+        }
+    }
+    private static BufferBuilder storage;
 
     private LeyVisionRenderer() {}
 
     static void draw(RenderLevelStageEvent event, List<Span> spans, List<Plume> plumes, double time, LeyVisionStyle style) {
-        if (storage == null) storage = new ByteBufferBuilder(65_536);
+        if (storage == null) storage = new BufferBuilder(65_536);
         Vec3 camera = event.getCamera().getPosition();
-        var mesh = new BufferBuilder(storage, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        var mesh = storage;
+        mesh.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         var paint = new Paint(mesh, event.getPoseStack().last().pose(), camera, style);
         for (Span span : spans) {
             double a = distanceFade(span.start(), camera) * span.startFade() * span.strength();
@@ -59,19 +68,23 @@ final class LeyVisionRenderer {
                 case GLOW -> halo(paint, centre, 4.8, alpha * 65);
             }
         }
-        var data = mesh.build();
-        if (data != null) ENERGY.draw(data);
+        var data = mesh.endOrDiscardIfEmpty();
+        if (data != null) {
+            ENERGY.setupRenderState();
+            try { com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(data); }
+            finally { ENERGY.clearRenderState(); }
+        }
     }
 
     static void clear() {
         if (storage != null) {
-            storage.close();
+            storage.discard();
             storage = null;
         }
     }
 
     private static double distanceFade(Vec3 point, Vec3 camera) {
-        return Math.clamp((320 - Math.hypot(point.x - camera.x, point.z - camera.z)) / 48, 0, 1);
+        return net.minecraft.util.Mth.clamp((320 - Math.hypot(point.x - camera.x, point.z - camera.z)) / 48, 0, 1);
     }
 
     private static long slot(Span span) {
@@ -101,7 +114,7 @@ final class LeyVisionRenderer {
     }
 
     private static void sparkle(Paint paint, Vec3 base, double time, long seed, double alpha) {
-        double phase = noise(seed, 13) * Math.TAU;
+        double phase = noise(seed, 13) * (Math.PI * 2);
         double brightness = 0.5 + 0.5 * Math.sin(time * 0.072 + phase);
         double size = (0.07 + 0.08 * brightness) * paint.style().scale();
         Vec3 centre = base.add(0, (0.28 + 0.10 * Math.sin(time * 0.04 + phase)) * paint.style().scale(), 0);
@@ -112,7 +125,7 @@ final class LeyVisionRenderer {
         long seed = (long) Math.floor(centre.x) * 31 + (long) Math.floor(centre.z);
         double scale = paint.style().scale();
         for (int i = 0; i < 14; i++) {
-            double angle = noise(seed, i) * Math.TAU;
+            double angle = noise(seed, i) * (Math.PI * 2);
             double radius = (0.30 + noise(seed + 7, i) * 2.5) * scale;
             double brightness = 0.5 + 0.5 * Math.sin(time * 0.065 + i * 2.1);
             Vec3 point = centre.add(radius * Math.cos(angle), (0.20 + 0.33 * brightness) * scale,
@@ -131,7 +144,7 @@ final class LeyVisionRenderer {
     }
 
     private static void glow(Paint paint, Span span, double a, double b) {
-        double width = Math.clamp(span.width() * 0.32, 0.65, 4.0) * paint.style().scale();
+        double width = net.minecraft.util.Mth.clamp(span.width() * 0.32, 0.65, 4.0) * paint.style().scale();
         Vec3 from = span.start().add(0, 0.14, 0), to = span.end().add(0, 0.14, 0);
         int colour = paint.style().lineRgb();
         paint.band(from, to, span.nx(), span.nz(), -width, 0, colour, colour, 0, 70, a, b);
@@ -144,7 +157,7 @@ final class LeyVisionRenderer {
         int colour = paint.style().nexusRgb();
         Vec3 edge = base.add(size, 0, 0);
         for (int step = 1; step <= 20; step++) {
-            double angle = step * Math.TAU / 20;
+            double angle = step * (Math.PI * 2) / 20;
             Vec3 next = base.add(size * Math.cos(angle), 0, size * Math.sin(angle));
             paint.quad(base, edge, next, base, colour, colour, alpha, 0, 0, alpha);
             edge = next;
@@ -224,15 +237,15 @@ final class LeyVisionRenderer {
             double radius = scale * (8 + 5 * ring + Math.sin(time * 0.08) * 0.7);
             double rotation = time * (ring == 0 ? 0.026 : -0.018);
             for (int step = 0; step < 32; step++) {
-                double angle = rotation + step * Math.TAU / 32;
-                double end = angle + Math.TAU / 32 * (ring == 0 ? 1 : 0.68);
+                double angle = rotation + step * (Math.PI * 2) / 32;
+                double end = angle + (Math.PI * 2) / 32 * (ring == 0 ? 1 : 0.68);
                 Vec3 a = orbit(centre, angle, radius, ring), b = orbit(centre, end, radius, ring);
                 paint.filament(a, b, Math.cos(angle), Math.sin(angle), ring == 0 ? 0.46 : 0.27,
                         ring == 0 ? LAVENDER : CYAN, 204 * alpha, 176 * alpha);
             }
         }
         for (int petal = 0; petal < 3; petal++) {
-            double angle = time * 0.035 + petal * Math.TAU / 3;
+            double angle = time * 0.035 + petal * (Math.PI * 2) / 3;
             Vec3 a = orbit(centre, angle, 6, 0);
             for (int step = 1; step <= 6; step++) {
                 double fraction = step / 6.0;
@@ -276,8 +289,8 @@ final class LeyVisionRenderer {
         }
         void point(Vec3 p, int colour, double alpha) {
             if (style.pattern() == LeyVisionStyle.Pattern.RIVER) colour = riverColour(colour);
-            vertices.addVertex(pose, (float) (p.x - camera.x), (float) (p.y - camera.y), (float) (p.z - camera.z))
-                    .setColor(colour >> 16 & 255, colour >> 8 & 255, colour & 255, (int) (alpha * style.opacity()));
+            vertices.vertex(pose, (float) (p.x - camera.x), (float) (p.y - camera.y), (float) (p.z - camera.z))
+                    .color(colour >> 16 & 255, colour >> 8 & 255, colour & 255, (int) (alpha * style.opacity())).endVertex();
         }
 
         void quad(Vec3 a, Vec3 b, Vec3 c, Vec3 d, int first, int second, double aa, double ab, double ac, double ad) {

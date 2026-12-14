@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "Gere primeiro uma prévia correspondente.",
   "command.skysleylines.rates.applied": "Migração aplicada. Cópia do registro anterior em world/data.",
   "command.skysleylines.rates.stale": "Migração cancelada ou prévia desatualizada. Gere outra.",
-  "command.skysleylines.rates.failed": "Migração rejeitada. O registro segue intacto: %s"
+  "command.skysleylines.rates.failed": "Migração rejeitada. O registro segue intacto: %s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

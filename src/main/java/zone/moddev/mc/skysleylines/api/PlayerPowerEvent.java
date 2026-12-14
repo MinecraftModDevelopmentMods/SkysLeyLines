@@ -1,8 +1,8 @@
 package zone.moddev.mc.skysleylines.api;
 
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.Cancelable;
 
 /** Server-thread checks and notifications. Inspect freely in a listener. Nested mutations are rejected. */
 public abstract class PlayerPowerEvent extends Event {
@@ -16,7 +16,9 @@ public abstract class PlayerPowerEvent extends Event {
     public MinecraftServer server() { return server; }
     public PlayerPowerService.Receipt receipt() { return receipt; }
 
-    public static final class Pre extends PlayerPowerEvent implements ICancellableEvent {
+    @Cancelable
+
+    public static final class Pre extends PlayerPowerEvent {
         public Pre(MinecraftServer server, PlayerPowerService.Receipt receipt) { super(server, receipt); }
     }
     public static final class Post extends PlayerPowerEvent {

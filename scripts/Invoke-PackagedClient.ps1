@@ -5,14 +5,14 @@ param(
 $ErrorActionPreference = 'Stop'
 if($RunName -notmatch '^[a-z0-9-]+$'){throw 'Invalid validation runtime name'}
 
-$runtimeRoot = 'D:\MinecraftMineralogy\_validation\os1211neo-41-packaged-client'
-$fallbackRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-client-1.21.1-52.1.0'
-$java = 'C:\Users\johnb\.jdks\temurin-21.0.7+6\bin\java.exe'
+$runtimeRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10-client'
+$fallbackRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10-client'
+$java = 'D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
 $gameDir = Join-Path (Split-Path $PSScriptRoot -Parent) ('build\validation\'+$RunName)
 $libraryDir = Join-Path $runtimeRoot 'libraries'
-$baseJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.21.1\1.21.1.json') | ConvertFrom-Json
-$neoJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\neoforge-21.1.247\neoforge-21.1.247.json') | ConvertFrom-Json
-$nativesDir = Join-Path $fallbackRoot 'natives\1.21.1-forge-52.1.0'
+$baseJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.20.1\1.20.1.json') | ConvertFrom-Json
+$neoJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.20.1-forge-47.4.10\1.20.1-forge-47.4.10.json') | ConvertFrom-Json
+$nativesDir = Join-Path $fallbackRoot 'natives\1.20.1-forge-47.4.10'
 $assetsDir = if ($AssetsDirectory) {
     (Resolve-Path -LiteralPath $AssetsDirectory).Path
 } else {
@@ -83,7 +83,7 @@ foreach ($library in $neoJson.libraries) {
     if (-not (Test-RuleSet $library.rules) -or -not $library.downloads.artifact) { continue }
     $relative = $library.downloads.artifact.path.Replace('/', '\')
     $candidate = Join-Path $libraryDir $relative
-    if (-not (Test-Path -LiteralPath $candidate)) { throw "Missing NeoForge library: $relative" }
+    if (-not (Test-Path -LiteralPath $candidate)) { throw "Missing Forge library: $relative" }
     $classpath.Add($candidate)
 }
 $classpath = @($classpath | Select-Object -Unique) -join [IO.Path]::PathSeparator
@@ -95,7 +95,7 @@ $values = @{
     classpath = $classpath
     classpath_separator = [IO.Path]::PathSeparator
     library_directory = $libraryDir
-    version_name = 'neoforge-21.1.247'
+    version_name = '1.20.1-forge-47.4.10'
     auth_player_name = 'LeyLinesProbe'
     game_directory = $gameDir
     assets_root = $assetsDir

@@ -2,9 +2,9 @@ name: Sky's Ley Lines CI
 
 on:
   push:
-    branches: [master-1.21.1-neo, 'feature/**']
+    branches: [master-1.20.1, 'feature/**']
   pull_request:
-    branches: [master-1.21.1-neo]
+    branches: [master-1.20.1]
 
 permissions:
   contents: read
@@ -31,7 +31,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
-          java-version: '21.0.7+6.0.LTS'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6
       - name: Build and verify the ordinary mod and Eclipse project
         shell: bash
@@ -43,7 +43,7 @@ jobs:
             -Dorg.gradle.java.installations.auto-download=false
           )
           ./gradlew clean --no-daemon --stacktrace --max-workers=2 "${gradle_jdk_args[@]}"
-          ./gradlew build javadoc verifyArtifacts eclipse verifyEclipseProductionClasspath \
+          ./gradlew build javadoc verifyArtifacts genEclipseRuns eclipse verifyEclipseProductionClasspath \
             runtimeProbeJar worldgenProbeJar --no-daemon --stacktrace --max-workers=2 "${gradle_jdk_args[@]}"
       - name: Prepare the audited beta bundle
         id: bundle
@@ -51,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^mod_version=//p' gradle.properties)"
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.121012$ ]]
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.120011$ ]]
           jar="SkysLeyLines-$version.jar"
           (cd build/libs && sha256sum --strict --check SHA256SUMS)
           bundle="$RUNNER_TEMP/release"

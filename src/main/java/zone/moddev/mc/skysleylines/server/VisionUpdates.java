@@ -7,9 +7,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
+import zone.moddev.mc.skysleylines.network.LeyPackets;
 import zone.moddev.mc.skysleylines.LeyConfig;
 import zone.moddev.mc.skysleylines.api.LeyVisionStyle;
 import zone.moddev.mc.skysleylines.core.LeyNetwork;
@@ -79,11 +79,12 @@ public final class VisionUpdates {
         else if (SESSIONS.containsKey(player)) SESSIONS.get(player).operator = false;
     }
 
-    public static void tick(ServerTickEvent.Post event) {
+    public static void tick(ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();
         if (SESSIONS.isEmpty()) return;
-        var fallback = STYLES.require(ResourceLocation.fromNamespaceAndPath("skysleylines", LeyConfig.DEFAULT_VISION_STYLE.get()));
+        var fallback = STYLES.require(new ResourceLocation("skysleylines", LeyConfig.DEFAULT_VISION_STYLE.get()));
         var entries = SESSIONS.entrySet().iterator();
         while (entries.hasNext()) {
             var entry = entries.next();
@@ -123,7 +124,7 @@ public final class VisionUpdates {
     }
 
     private static void send(ServerPlayer player, ServerLevel level, VisionGeometry geometry, LeyVisionStyle style) {
-        PacketDistributor.sendToPlayer(player, new VisionPayload(level.dimension().location(), geometry, style));
+        LeyPackets.sendToPlayer(player, new VisionPayload(level.dimension().location(), geometry, style));
     }
 
     public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {

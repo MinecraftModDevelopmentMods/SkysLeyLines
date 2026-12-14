@@ -7,18 +7,16 @@ plugins {
     id 'eclipse'
     id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.38'
+    id 'net.minecraftforge.gradle' version '6.0.54'
 }
 
-gradle.sharedServices.registrations.named('CachedExecutionService') {
-    parameters.cacheDirectory.set(layout.projectDirectory.dir('.gradle/neo-execution').asFile.absolutePath)
-}
+
 version = mod_version
 group = mod_group_id
 base.archivesName = 'SkysLeyLines'
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(17)
         vendor = JvmVendorSpec.ADOPTIUM
     }
     withSourcesJar()
@@ -26,6 +24,7 @@ java {
 }
 repositories {
     mavenCentral()
+    maven { url = "https://maven.architectury.dev/" }
     maven {
         url = 'https://maven.latvian.dev/releases'
         content { includeGroup 'dev.latvian.mods' }
@@ -45,8 +44,9 @@ tasks.register('verifyGlfwRuntime') {
     }
 }
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly fg.deobf("dev.latvian.mods:kubejs-forge:${kubejs_version}")
+    compileOnly fg.deobf("dev.latvian.mods:rhino-forge:2001.2.2-build.17")
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -61,27 +61,19 @@ sourceSets {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
     }
 }
-runs {
-    configureEach {
-        workingDirectory layout.projectDirectory.dir('run').dir(name)
-        modSource sourceSets.main
-        systemProperty 'forge.logging.console.level', 'info'
-    }
-    client {
-        if (windowsX64) systemProperty 'org.lwjgl.glfw.libname', guardedGlfw.asFile.absolutePath
-        if (providers.gradleProperty('leyClientWorld').isPresent()) {
-            argument '--quickPlaySingleplayer'
-            argument providers.gradleProperty('leyClientWorld').get()
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run/' + name)
+            property 'forge.logging.console.level', 'info'
+            mods { skysleylines { source sourceSets.main } }
         }
-    }
-    server { argument '--nogui' }
-    register('probeServer') {
-        runType 'server'
-        workingDirectory layout.buildDirectory.dir('probe-server')
-        modSource sourceSets.main
-        systemProperty 'skysleylines.runtimeProbe', 'true'
-        systemProperty 'skysleylines.probePhase', providers.gradleProperty('probePhase').getOrElse('fresh')
-        argument '--nogui'
+        client {
+            if (windowsX64) property 'org.lwjgl.glfw.libname', guardedGlfw.asFile.absolutePath
+        }
+        server { args '--nogui' }
     }
 }
 
@@ -105,11 +97,12 @@ def publicDocumentation = fileTree('docs') {
 tasks.named('processResources', ProcessResources) {
     def properties = [mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license]
     inputs.properties properties
-    filesMatching('META-INF/neoforge.mods.toml') { expand properties }
+    filesMatching('META-INF/mods.toml') { expand properties }
     from(publicDocumentation) { into documentationRoot }
     from('LICENSE')
 }
 tasks.named('jar', Jar) {
+    finalizedBy 'reobfJar'
     manifest.attributes('Specification-Title': "Sky's Ley Lines", 'Specification-Version': '2',
             'Implementation-Version': project.version, 'SkysLeyLines-API-Version': '2',
             'SkysLeyLines-Layout-Version': '1', 'SkysLeyLines-Save-Schema': '6',
@@ -132,6 +125,12 @@ tasks.register('worldgenProbeJar', Jar) {
     archiveClassifier = 'worldgen-probe'
     destinationDirectory = layout.buildDirectory.dir('validation-tools')
 }
+reobf {
+    runtimeProbeJar {}
+    worldgenProbeJar {}
+}
+tasks.named('runtimeProbeJar') { finalizedBy 'reobfRuntimeProbeJar' }
+tasks.named('worldgenProbeJar') { finalizedBy 'reobfWorldgenProbeJar' }
 // A separate jar gives the probe its own mod root. Combining both source sets
 // under NeoGradle's one project mod-source group makes their metadata collide.
 tasks.configureEach { if (name == 'runProbeServer') {
@@ -170,6 +169,7 @@ eclipse {
         buildCommand 'org.eclipse.buildship.core.gradleprojectbuilder'
     }
     classpath {
+        defaultOutputDir = file('bin/main')
         sourceSets = [project.sourceSets.main]
         plusConfigurations = [configurations.compileClasspath, configurations.runtimeClasspath]
         file.whenMerged { cp ->
@@ -177,7 +177,7 @@ eclipse {
             if (!cp.entries.any { it.path == 'build/resources/main' }) {
                 cp.entries.add(new SourceFolder('build/resources/main', 'bin/main'))
             }
-            // The resolved NeoForge dependency can also arrive as an unsourced
+            // The resolved Forge dependency can also arrive as an unsourced
             // runtime library. Gradle distinguishes those Library objects, but
             // Eclipse rejects two entries for the same jar. Fix the model used
             // by Buildship as well as eclipseClasspath, retaining source links.
@@ -191,6 +191,7 @@ eclipse {
                         previous.sourcePath == null && entry.sourcePath != null)) unique[key] = entry
             }
             cp.entries = unique.values().toList()
+            cp.entries.findAll { it instanceof SourceFolder }.each { it.output = 'bin/main' }
         }
     }
     synchronizationTasks 'prepareEclipseResources', 'configureEclipseEncoding'
@@ -217,7 +218,7 @@ tasks.named('eclipse') {
     }
 }
 tasks.register('verifyEclipseProductionClasspath') {
-    dependsOn tasks.named('eclipse')
+    dependsOn tasks.named('eclipse'), 'genEclipseRuns'
     doLast {
         def content = file('.classpath').getText('UTF-8')
         def cp = new XmlSlurper().parseText(content)
@@ -226,10 +227,6 @@ tasks.register('verifyEclipseProductionClasspath') {
             def path = entry.@path.text().replace('\\', '/')
             if (System.getProperty('os.name').startsWith('Windows')) path = path.toLowerCase(Locale.ROOT)
             if (!seen.add([entry.@kind.text(), path])) throw new GradleException("Duplicate Eclipse classpath entry: ${path}")
-        }
-        def neo = cp.classpathentry.findAll { it.@path.text().endsWith('/neoforge-' + neo_version + '.jar') }
-        if (neo.size() != 1 || neo[0].@sourcepath.text().isEmpty()) {
-            throw new GradleException('Expected one mapped NeoForge library with attached sources')
         }
         ['src/test', 'runtimeProbe', 'worldgenProbe', 'junit', 'opentest4j', 'src/main/resources'].each {
             if (content.contains(it)) throw new GradleException("Eclipse classpath exposes ${it}")
@@ -246,21 +243,45 @@ tasks.register('verifyEclipseProductionClasspath') {
         if (new File(projectDir, buildship.getProperty('connection.project.dir')).canonicalFile != rootProject.projectDir.canonicalFile) {
             throw new GradleException('Buildship root-project location points outside this Gradle build')
         }
-        if (file('bin/main/META-INF/neoforge.mods.toml').text.contains('${mod_version}')) {
+        if (file('bin/main/META-INF/mods.toml').text.contains('${mod_version}')) {
             throw new GradleException('Unexpanded Eclipse metadata')
+        }
+        ['Client', 'Server'].each { side ->
+            def launch = new XmlSlurper().parse(file(".eclipse/configurations/SkysLeyLines - run${side}Slim.launch"))
+            def environment = launch.mapAttribute.find { it.@key.text() == 'org.eclipse.debug.core.environmentVariables' }
+            def roots = environment.mapEntry.find { it.@key.text() == 'MOD_CLASSES' }.@value.text()
+            if (roots != "skysleylines%%${file('bin/main').absolutePath}${File.pathSeparator}skysleylines%%${file('bin/main').absolutePath}") {
+                throw new GradleException("Eclipse ${side} launch does not discover the production output")
+            }
         }
     }
 }
-tasks.register('verifyArtifacts') {
-    dependsOn tasks.named('jar'), tasks.named('sourcesJar'), tasks.named('javadocJar')
+
+// Forge's exploded-mod locator needs the classes and resources roots. Eclipse
+// merges both into bin/main, so retain both source-root entries at that path.
+tasks.configureEach { if (name == 'genEclipseRuns') {
+    dependsOn tasks.named('prepareEclipseResources')
     doLast {
-        def forbidden = ['org/junit/', 'org/mockito/', 'dev/latvian/', 'zone/moddev/mc/skysleylines/probe/', 'META-INF/mods.toml']
+        ['Client', 'Server'].each { side ->
+            def launchFile = file(".eclipse/configurations/SkysLeyLines - run${side}Slim.launch")
+            def root = groovy.xml.XmlUtil.escapeXml(file('bin/main').absolutePath)
+            def text = launchFile.getText('UTF-8').replaceAll(/(<mapEntry key="MOD_CLASSES" value=")[^"]*("\/?>)/) {
+                all, prefix, suffix -> prefix + "skysleylines%%${root}${File.pathSeparator}skysleylines%%${root}" + suffix
+            }
+            launchFile.setText(text, 'UTF-8')
+        }
+    }
+} }
+tasks.register('verifyArtifacts') {
+    dependsOn tasks.named('jar'), tasks.named('reobfJar'), tasks.named('sourcesJar'), tasks.named('javadocJar')
+    doLast {
+        def forbidden = ['org/junit/', 'org/mockito/', 'dev/latvian/', 'zone/moddev/mc/skysleylines/probe/', 'META-INF/neoforge.mods.toml']
         def jarFile = tasks.named('jar').get().archiveFile.get().asFile
         new java.util.zip.ZipFile(jarFile).withCloseable { zip ->
             def entries = zip.entries().collect { it.name }
             if (entries.any { n -> forbidden.any { n.startsWith(it) } }) throw new GradleException('Artifact contamination')
-            if (!entries.contains('META-INF/neoforge.mods.toml')) throw new GradleException('Missing mod metadata')
-            if (new String(zip.getInputStream(zip.getEntry('META-INF/neoforge.mods.toml')).bytes, 'UTF-8').contains('${')) {
+            if (!entries.contains('META-INF/mods.toml')) throw new GradleException('Missing mod metadata')
+            if (new String(zip.getInputStream(zip.getEntry('META-INF/mods.toml')).bytes, 'UTF-8').contains('${')) {
                 throw new GradleException('Unexpanded jar metadata')
             }
             def docs = publicDocumentation.files.collectEntries { source ->
@@ -310,7 +331,7 @@ publishing {
             }
             pom {
                 name = mod_name
-                description = 'A seed-based magical field and shared nexus power library for NeoForge.'
+                description = 'A seed-based magical field and shared nexus power library for Minecraft Forge.'
                 url = 'https://github.com/MinecraftModDevelopmentMods/SkysLeyLines'
                 licenses {
                     license {
