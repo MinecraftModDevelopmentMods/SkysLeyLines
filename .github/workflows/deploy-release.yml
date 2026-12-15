@@ -174,11 +174,11 @@ jobs:
           gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" \
             --title "Sky's Ley Lines $VERSION (Forge 1.20.1)" --notes-file RELEASE_NOTES.md \
             --prerelease --latest=false "$JAR" "SkysLeyLines-$VERSION-sources.jar" \
-            "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS RELEASE_NOTES.md
-          tag_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --jq '.object.sha')"
+            "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS CHANGELOG.md RELEASE_NOTES.md
+          tag_sha="$(gh api "repos/$GH_REPO/commits/$VERSION" --jq '.sha')"
           [[ "$tag_sha" == "$GITHUB_SHA" ]]
           gh release download "$VERSION" --repo "$GH_REPO" --dir "$RUNNER_TEMP/github-check"
-          for name in "$JAR" "SkysLeyLines-$VERSION-sources.jar" "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS RELEASE_NOTES.md; do
+          for name in "$JAR" "SkysLeyLines-$VERSION-sources.jar" "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS CHANGELOG.md RELEASE_NOTES.md; do
             cmp "$name" "$RUNNER_TEMP/github-check/$name"
           done
           printf 'Verified GitHub beta `%s` at commit `%s`.\n' "$VERSION" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
