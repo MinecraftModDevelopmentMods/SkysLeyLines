@@ -14,8 +14,8 @@ on:
       publication_target:
         description: Destination for the verified release
         type: choice
-        default: both
-        options: [both, maven, curseforge]
+        default: all
+        options: [all, both, maven, github, curseforge]
       confirm_publication:
         description: Publish to the selected destination
         type: boolean
@@ -72,6 +72,7 @@ jobs:
           jar="SkysLeyLines-$version.jar"
           [[ "$TESTED_SHA256" =~ ^[A-Fa-f0-9]{64}$ ]]
           cmp CHANGELOG.md "$RUNNER_TEMP/release/CHANGELOG.md"
+          cmp "release-notes/$version.md" "$RUNNER_TEMP/release/RELEASE_NOTES.md"
           cd "$RUNNER_TEMP/release"
           sha256sum --strict --check SHA256SUMS
           printf '%s  %s\n' "${TESTED_SHA256,,}" "$jar" | sha256sum --check --strict
@@ -80,7 +81,7 @@ jobs:
   publish_maven:
     name: Publish MMD Maven
     needs: verify
-    if: inputs.confirm_publication && inputs.publication_target != 'curseforge'
+    if: inputs.confirm_publication && contains(fromJSON('["all", "both", "maven"]'), inputs.publication_target)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: release
@@ -134,13 +135,62 @@ jobs:
           cmp build/publications/mavenJava/pom-default.xml "$RUNNER_TEMP/$stem.pom"
           printf 'Verified MMD Maven publication of `zone.moddev.mc.skysleylines:SkysLeyLines:%s`.\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"
 
-  publish:
-    name: Publish CurseForge beta
+  publish_github:
+    name: Publish GitHub beta
     needs: [verify, publish_maven]
     if: >-
       always() && !cancelled() && needs.verify.result == 'success' &&
-      inputs.confirm_publication && inputs.publication_target != 'maven' &&
+      inputs.confirm_publication && contains(fromJSON('["all", "github"]'), inputs.publication_target) &&
       (needs.publish_maven.result == 'success' || needs.publish_maven.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: SkysLeyLines-${{ github.sha }}
+          path: ${{ runner.temp }}/release
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.ci_run_id }}
+      - name: Publish the verified beta without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          JAR: ${{ needs.verify.outputs.jar }}
+          TESTED_SHA256: ${{ inputs.tested_sha256 }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check --strict SHA256SUMS
+          printf '%s  %s\n' "${TESTED_SHA256,,}" "$JAR" | sha256sum --check --strict
+          if gh release view "$VERSION" --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo "::error::Release $VERSION already exists. Existing releases and assets will not be overwritten."
+            exit 1
+          fi
+          gh release create "$VERSION" --repo "$GH_REPO" --target "$GITHUB_SHA" \
+            --title "Sky's Ley Lines $VERSION (Forge 1.20.1)" --notes-file RELEASE_NOTES.md \
+            --prerelease --latest=false "$JAR" "SkysLeyLines-$VERSION-sources.jar" \
+            "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS RELEASE_NOTES.md
+          tag_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$VERSION" --jq '.object.sha')"
+          [[ "$tag_sha" == "$GITHUB_SHA" ]]
+          gh release download "$VERSION" --repo "$GH_REPO" --dir "$RUNNER_TEMP/github-check"
+          for name in "$JAR" "SkysLeyLines-$VERSION-sources.jar" "SkysLeyLines-$VERSION-javadoc.jar" SHA256SUMS RELEASE_NOTES.md; do
+            cmp "$name" "$RUNNER_TEMP/github-check/$name"
+          done
+          printf 'Verified GitHub beta `%s` at commit `%s`.\n' "$VERSION" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    name: Publish CurseForge beta
+    needs: [verify, publish_maven, publish_github]
+    if: >-
+      always() && !cancelled() && needs.verify.result == 'success' &&
+      inputs.confirm_publication && contains(fromJSON('["all", "both", "curseforge"]'), inputs.publication_target) &&
+      (needs.publish_maven.result == 'success' || needs.publish_maven.result == 'skipped') &&
+      (needs.publish_github.result == 'success' || needs.publish_github.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: release
@@ -166,7 +216,7 @@ jobs:
           cd "$RUNNER_TEMP/release"
           sha256sum --check --strict SHA256SUMS
           printf '%s  %s\n' "${TESTED_SHA256,,}" "$JAR" | sha256sum --check --strict
-          jq -n --rawfile changelog CHANGELOG.md --arg name "Sky's Ley Lines $VERSION (Forge)" \
+          jq -n --rawfile changelog RELEASE_NOTES.md --arg name "Sky's Ley Lines $VERSION (Forge)" \
             '{displayName: $name, changelog: $changelog, changelogType: "markdown", releaseType: "beta",
               gameVersionNames: ["1.20.1", "Forge", "Java 17", "Client", "Server"]}' > curseforge-metadata.json
           response="$(curl --silent --show-error --fail-with-body --max-time 180 \

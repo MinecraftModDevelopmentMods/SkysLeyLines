@@ -59,8 +59,9 @@ jobs:
           cp "build/libs/$jar" "build/libs/SkysLeyLines-$version-sources.jar" \
             "build/libs/SkysLeyLines-$version-javadoc.jar" "$bundle/"
           cp CHANGELOG.md "$bundle/"
+          cp "release-notes/$version.md" "$bundle/RELEASE_NOTES.md"
           (cd "$bundle" && sha256sum -- "$jar" "SkysLeyLines-$version-sources.jar" \
-            "SkysLeyLines-$version-javadoc.jar" CHANGELOG.md > SHA256SUMS)
+            "SkysLeyLines-$version-javadoc.jar" CHANGELOG.md RELEASE_NOTES.md > SHA256SUMS)
           printf 'path=%s\n' "$bundle" >> "$GITHUB_OUTPUT"
           {
             printf '### Audited Sky’s Ley Lines %s artifacts\n\n```text\n' "$version"

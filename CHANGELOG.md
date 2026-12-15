@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.6.120011 — local Forge candidate
+## 0.5.6.120011 beta — Forge 1.20.1
 
 I've brought Sky's Ley Lines to Forge 1.20.1 with Java 17. It has the same shared
 nexus accounts, personal pools, timed transfers, operator tools and four vision
@@ -8,8 +8,7 @@ styles as the 0.5.6 NeoForge version. KubeJS support uses the matching Forge sta
 
 The ley layout, nexus identities, exact currency rules and ledger schemas are
 preserved. Forge has its own networking and lifecycle hooks, a Mods-list config
-editor, and prepared Eclipse launches. This candidate is local for testing; it
-has not been pushed or published.
+editor, and prepared Eclipse launches.
 
 I've also fixed the Eclipse launch after changing Gradle caches. The generated
 launch now keeps Forge and Mixin on one runtime classpath and leaves the optional
