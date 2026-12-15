@@ -20,4 +20,4 @@ Start with the guide for what you want to do.
 
 Open the ordinary mod JAR as a ZIP archive and look for `META-INF/skysleylines/docs/README.md`. The other guides are in the same directory. Extract that directory to follow the relative links offline. The JAR manifest also points to this page through the `SkysLeyLines-Documentation` attribute.
 
-The public Java package is `zone.moddev.mc.skysleylines.api`. The manifest identifies the implementation version, Java API, layout version, and latest save schema that the build can read. Use the release guide for the matching Minecraft, NeoForge, Java, and KubeJS versions.
+The public Java package is `zone.moddev.mc.skysleylines.api`. The manifest identifies the implementation version, Java API, layout version, and latest save schema that the build can read. Use the release guide for the matching Minecraft, Forge, Java, and KubeJS versions.

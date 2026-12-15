@@ -31,7 +31,7 @@ public final class PackCurrencies {
     public static void completeRegistration() {
         synchronized (PENDING) {
             if (!PENDING.isEmpty()) {
-                LeyLinesApi.paradigms().register(new Paradigm<>(ResourceLocation.parse("skysleylines:kubejs_pack"),
+                LeyLinesApi.paradigms().register(new Paradigm<>(new ResourceLocation("skysleylines:kubejs_pack"),
                         null, List.copyOf(PENDING.values())));
                 PENDING.clear();
             }

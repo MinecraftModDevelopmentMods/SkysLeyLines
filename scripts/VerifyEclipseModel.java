@@ -4,7 +4,7 @@ import java.util.*;
 import org.gradle.tooling.*;
 import org.gradle.tooling.model.eclipse.EclipseProject;
 
-/** Uses the Eclipse Tooling model consumed by Buildship, including NeoGradle's IDE-import hooks. */
+/** Uses the Eclipse Tooling model consumed by Buildship, including IDE-import hooks. */
 public final class VerifyEclipseModel {
     public static void main(String[] args) throws Exception {
         var projectDir = new File(args[0]);
@@ -22,15 +22,15 @@ public final class VerifyEclipseModel {
                 String key = System.getProperty("os.name").startsWith("Windows") ? name.toLowerCase(Locale.ROOT) : name;
                 if (!seen.add(key)) throw new IllegalStateException("Duplicate Eclipse Tooling library: " + name);
                 if (key.matches(".*(?:junit|opentest4j|mockito|bytebuddy|runtimeprobe).*")) throw new IllegalStateException("Test dependency in Eclipse model: " + name);
-                if (name.endsWith("/neoforge-21.1.247.jar")) neo++;
+                if (name.endsWith("/forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar")) neo++;
                 libraries++;
             }
-            if (neo != 1) throw new IllegalStateException("Expected exactly one mapped NeoForge jar, found " + neo);
+            if (neo != 1) throw new IllegalStateException("Expected exactly one mapped Forge jar, found " + neo);
             var sources = new TreeSet<String>();
             for (var source : model.getSourceDirectories()) sources.add(source.getPath().replace('\\', '/'));
             if (!sources.equals(Set.of("src/main/java", "build/resources/main"))) throw new IllegalStateException("Unexpected Eclipse sources: " + sources);
             verifyBuildshipRoot(projectDir);
-            System.out.println("ECLIPSE_TOOLING_MODEL_PASS libraries=" + libraries + " neoforge=" + neo + " sources=" + sources);
+            System.out.println("ECLIPSE_TOOLING_MODEL_PASS libraries=" + libraries + " forge=" + neo + " sources=" + sources);
         }
     }
 

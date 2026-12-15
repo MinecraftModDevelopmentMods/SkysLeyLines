@@ -18,6 +18,8 @@ The [documentation index](docs/README.md) is also in the mod JAR at `META-INF/sk
 
 ## Install
 
-The **0.5.6.121012 beta** is for **Minecraft 1.21.1, NeoForge 21.1.247 or later in the 21.1 line, and Java 21**. Use the same build on the server and clients. The [release guide](docs/RELEASE-0.5.6.md) covers upgrading and the optional KubeJS stack. See the [changelog](CHANGELOG.md) for earlier changes.
+The **0.5.6.120011 beta** is for **Minecraft 1.20.1, Forge 47.4.10 or later in the 47.x line, and Java 17**. Use the same build on the server and clients. The [release notes](release-notes/0.5.6.120011.md) cover this first Forge build. See the [changelog](CHANGELOG.md) for earlier changes.
+
+Mod developers can use `zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.120011` from [MMD Maven](https://maven.moddev.zone/releases/). Use ForgeGradle's `fg.deobf` when declaring the dependency. KubeJS support is optional and uses the Forge 1.20.1 versions listed in the [pack maker guide](docs/MODPACKS.md).
 
 If you’re working on the source, use the [Eclipse setup guide](ECLIPSE.md). The Windows development launcher uses a [guarded GLFW runtime](GLFW.md).

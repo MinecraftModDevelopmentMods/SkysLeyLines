@@ -16,7 +16,7 @@ public final class VisionStyles {
         for (var pattern : LeyVisionStyle.Pattern.values()) {
             var style = pattern == LeyVisionStyle.Pattern.RIVER ? RIVER
                     : new LeyVisionStyle(pattern, RIVER.lineRgb(), RIVER.nexusRgb(), 1, 1);
-            register(ResourceLocation.fromNamespaceAndPath("skysleylines", pattern.name().toLowerCase(Locale.ROOT)), style);
+            register(new ResourceLocation("skysleylines", pattern.name().toLowerCase(Locale.ROOT)), style);
         }
     }
 

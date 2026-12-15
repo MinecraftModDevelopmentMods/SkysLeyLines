@@ -13,12 +13,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
+import net.minecraftforge.client.event.InputEvent;
+import zone.moddev.mc.skysleylines.network.LeyPackets;
 import zone.moddev.mc.skysleylines.SkysLeyLines;
 import zone.moddev.mc.skysleylines.network.LeyMeterPayload;
 import zone.moddev.mc.skysleylines.network.LeyMeterSignals;
@@ -43,7 +43,8 @@ public final class LeyMeterScreen extends Screen {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         Minecraft client = Minecraft.getInstance();
         var reading = LeyMeterSignals.take(client.player);
         if (reading != null) client.setScreen(new LeyMeterScreen(client.player, reading));
@@ -62,7 +63,7 @@ public final class LeyMeterScreen extends Screen {
                 || (client.hitResult != null && client.hitResult.getType() == HitResult.Type.BLOCK)) return;
         event.setCanceled(true);
         event.setSwingHand(false);
-        PacketDistributor.sendToServer(new SpectatorMeterRequest(event.getHand()));
+        LeyPackets.sendToServer(new SpectatorMeterRequest(event.getHand()));
     }
 
     @Override protected void init() {
@@ -97,7 +98,7 @@ public final class LeyMeterScreen extends Screen {
             }
             if (reserve.omitted() > 0) add("more", ACCENT, reserve.omitted());
         }
-        scroll = Math.clamp(scroll, 0, maxScroll());
+        scroll = net.minecraft.util.Mth.clamp(scroll, 0, maxScroll());
     }
 
     private void add(String key, int colour, Object... args) {
@@ -111,8 +112,8 @@ public final class LeyMeterScreen extends Screen {
     private static String decimal(double value) { return String.format(Locale.ROOT, "%.4f", value); }
     private int maxScroll() { return Math.max(0, lines.size() * LINE_HEIGHT - (bottom - top - 10)); }
 
-    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        scroll = Math.clamp(scroll - (int) (vertical * LINE_HEIGHT * 3), 0, maxScroll());
+    @Override public boolean mouseScrolled(double x, double y, double vertical) {
+        scroll = net.minecraft.util.Mth.clamp(scroll - (int) (vertical * LINE_HEIGHT * 3), 0, maxScroll());
         return true;
     }
 
@@ -125,7 +126,7 @@ public final class LeyMeterScreen extends Screen {
             default -> 0;
         };
         if (distance == 0) return super.keyPressed(key, scan, modifiers);
-        scroll = Math.clamp(scroll + distance, 0, maxScroll());
+        scroll = net.minecraft.util.Mth.clamp(scroll + distance, 0, maxScroll());
         return true;
     }
 

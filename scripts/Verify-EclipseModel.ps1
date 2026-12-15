@@ -1,6 +1,6 @@
 param(
-    [string]$GradleUserHome='D:\MinecraftMineralogy\.gradle-verify-cache',
-    [string]$JavaHome='C:\Users\johnb\.jdks\temurin-21.0.7+6'
+    [string]$GradleUserHome='D:\GradleCaches\skysleylines-1201',
+    [string]$JavaHome='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2'
 )
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
@@ -22,7 +22,7 @@ if($LASTEXITCODE -ne 0){throw 'Eclipse tooling check did not compile'}
 if($LASTEXITCODE -ne 0){throw 'Eclipse tooling model check failed'}
 if([OperatingSystem]::IsWindows() -and [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture -eq 'X64'){
     $native=& (Join-Path $PSScriptRoot 'Get-GlfwRuntime.ps1')
-    [xml]$launch=Get-Content -LiteralPath (Join-Path $project '.eclipse/configurations/Run SkysLeyLines - Client.launch')
+    [xml]$launch=Get-Content -LiteralPath (Join-Path $project '.eclipse/configurations/SkysLeyLines - runClientSlim.launch')
     $vm=($launch.launchConfiguration.stringAttribute | Where-Object key -eq 'org.eclipse.jdt.launching.VM_ARGUMENTS').value
     # NeoGradle escapes Windows separators in the generated VM argument text.
     $vm=$vm -replace '\\{2,}', '\'

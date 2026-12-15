@@ -14,9 +14,12 @@ import zone.moddev.mc.skysleylines.api.*;
 
 /** Ordinary server-side item interaction; only translated local hints are sent to the player. */
 public final class DowsingRods extends Item {
+    @Override public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(zone.moddev.mc.skysleylines.client.DowsingClient.extensions());
+    }
     public DowsingRods(Properties properties) { super(properties); }
 
-    @Override public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_hands").withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_motion").withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_reading").withStyle(net.minecraft.ChatFormatting.GRAY));

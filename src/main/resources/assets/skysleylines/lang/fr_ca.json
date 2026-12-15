@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "Créez d’abord un aperçu correspondant.",
   "command.skysleylines.rates.applied": "Migration appliquée. Sauvegarde du registre précédent dans world/data.",
   "command.skysleylines.rates.stale": "Migration annulée ou aperçu expiré. Créez un nouvel aperçu.",
-  "command.skysleylines.rates.failed": "Migration refusée. Registre inchangé : %s"
+  "command.skysleylines.rates.failed": "Migration refusée. Registre inchangé : %s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

@@ -2,7 +2,7 @@ package zone.moddev.mc.skysleylines.integration.kubejs;
 
 import dev.latvian.mods.kubejs.event.EventGroup;
 import dev.latvian.mods.kubejs.event.EventHandler;
-import dev.latvian.mods.kubejs.event.KubeEvent;
+import dev.latvian.mods.kubejs.event.EventJS;
 import dev.latvian.mods.kubejs.script.ScriptType;
 import java.util.Map;
 import net.minecraft.server.MinecraftServer;
@@ -16,7 +16,7 @@ public final class LeyKubeEvents {
 
     private LeyKubeEvents() {}
 
-    public static final class PoolChanged implements KubeEvent {
+    public static final class PoolChanged extends EventJS {
         private final MinecraftServer server;
         private final String playerId;
         private final String currency;
@@ -42,7 +42,7 @@ public final class LeyKubeEvents {
         public Map<String, Object> getReceipt() { return receipt; }
     }
 
-    public static final class JobFinished implements KubeEvent {
+    public static final class JobFinished extends EventJS {
         private final MinecraftServer server;
         private final Map<String, Object> job;
 

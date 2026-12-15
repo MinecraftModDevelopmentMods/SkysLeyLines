@@ -2,7 +2,7 @@
 
 | Symptom | What to check |
 | --- | --- |
-| Minecraft reports a missing mod or version mismatch | Use Minecraft 1.21.1, a supported NeoForge 21.1 build, Java 21, and the matching Sky’s Ley Lines JAR on the client and server. Remove duplicate copies from that instance’s mod list. |
+| Minecraft reports a missing mod or version mismatch | Use Minecraft 1.20.1, Forge 47.4.10 or later in the 47.x line, Java 17, and the matching Sky’s Ley Lines JAR on the client and server. Remove duplicate copies from that instance’s mod list. |
 | The rods stay quiet or the meter reports an inactive field | Check that you are in the Overworld and above a column with natural ground. If you are far above or below ground, try moving closer to the natural ground height. |
 | A line is visible but there is no eligible nexus | Move towards a crossing and use `/skysleylines sample` at the machine’s exact height. A line contributes field strength. Spending and conversion require an eligible nexus. |
 | A converter runs out of raw magic while the account looks full | Check the currency balances. Converted value occupies the same capacity. Spending a currency frees space for raw magic to recharge. An inactive balance can be recovered by an operator. |

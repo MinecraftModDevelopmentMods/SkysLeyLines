@@ -5,7 +5,7 @@ import io.netty.buffer.Unpooled;
 import com.electronwill.nightconfig.core.CommentedConfig;
 import java.util.OptionalInt;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 import zone.moddev.mc.skysleylines.api.LeyProfile;
@@ -57,27 +57,27 @@ class VisionTest {
 
     @Test void registrationValidatesCustomStylesAndKeepsCoreIdsReserved() {
         var styles = new VisionStyles();
-        var id = ResourceLocation.parse("probe:goggles");
+        var id = new ResourceLocation("probe:goggles");
         var custom = new LeyVisionStyle(LeyVisionStyle.Pattern.CRACKLE, 0xffa011, 0x2299ff, 0.7f, 0.6f);
         styles.register(id, custom);
         assertSame(custom, styles.require(id));
         assertThrows(IllegalArgumentException.class, () -> styles.register(id, custom));
-        assertThrows(IllegalArgumentException.class, () -> styles.register(ResourceLocation.parse("skysleylines:river"), custom));
-        assertThrows(IllegalArgumentException.class, () -> styles.require(ResourceLocation.parse("probe:missing")));
+        assertThrows(IllegalArgumentException.class, () -> styles.register(new ResourceLocation("skysleylines:river"), custom));
+        assertThrows(IllegalArgumentException.class, () -> styles.require(new ResourceLocation("probe:missing")));
         assertThrows(IllegalArgumentException.class, () -> new LeyVisionStyle(custom.pattern(), -1, 0, 1, 1));
         assertThrows(IllegalArgumentException.class, () -> new LeyVisionStyle(custom.pattern(), 0, 0, Float.NaN, 1));
         assertThrows(IllegalArgumentException.class, () -> new LeyVisionStyle(custom.pattern(), 0, 0, 1, 2));
         styles.freeze();
-        assertThrows(IllegalStateException.class, () -> styles.register(ResourceLocation.parse("probe:potion"), custom));
+        assertThrows(IllegalStateException.class, () -> styles.register(new ResourceLocation("probe:potion"), custom));
     }
 
     @Test void newestStyledSourceWinsUntilExpiryEvenWhenOlderSourcesRenew() {
         var styles = new VisionStyles();
-        var crackle = styles.require(ResourceLocation.parse("skysleylines:crackle"));
-        var glow = styles.require(ResourceLocation.parse("skysleylines:glow"));
-        var goggles = ResourceLocation.parse("probe:goggles");
-        var potion = ResourceLocation.parse("probe:potion");
-        var unstyled = ResourceLocation.parse("probe:unstyled");
+        var crackle = styles.require(new ResourceLocation("skysleylines:crackle"));
+        var glow = styles.require(new ResourceLocation("skysleylines:glow"));
+        var goggles = new ResourceLocation("probe:goggles");
+        var potion = new ResourceLocation("probe:potion");
+        var unstyled = new ResourceLocation("probe:unstyled");
         var grants = new VisionGrants();
         grants.grant(goggles, 10, 10, crackle);
         grants.grant(potion, 12, 5, glow);
@@ -94,10 +94,10 @@ class VisionTest {
 
     @Test void grantingAgainAfterExpiryCountsAsANewActivationEvenBeforeTheTickPrunesIt() {
         var styles = new VisionStyles();
-        var crackle = styles.require(ResourceLocation.parse("skysleylines:crackle"));
-        var glow = styles.require(ResourceLocation.parse("skysleylines:glow"));
-        var first = ResourceLocation.parse("probe:first");
-        var second = ResourceLocation.parse("probe:second");
+        var crackle = styles.require(new ResourceLocation("skysleylines:crackle"));
+        var glow = styles.require(new ResourceLocation("skysleylines:glow"));
+        var first = new ResourceLocation("probe:first");
+        var second = new ResourceLocation("probe:second");
         var grants = new VisionGrants();
         grants.grant(first, 0, 10, crackle);
         grants.grant(second, 1, 99, glow);
@@ -106,13 +106,13 @@ class VisionTest {
     }
 
     @Test void visionPayloadRoundTripsAndRejectsOversizedGeometryBeforeReadingIt() {
-        var dimension = ResourceLocation.parse("minecraft:overworld");
+        var dimension = new ResourceLocation("minecraft:overworld");
         var style = new LeyVisionStyle(LeyVisionStyle.Pattern.SPARKLES, 0xffbb88, 0x8877ff, 0.65f, 0.8f);
         var payload = new VisionPayload(dimension, field(LeyProfile.DEFAULT, true).vision(1166, -743), style);
         var authored = new VisionPayload(dimension, new VisionGeometry(32,
                 java.util.List.of(new VisionGeometry.Reach(-15, -14, -25, -34, 0.8f, -40, 77)),
                 java.util.List.of(new VisionGeometry.Crossing(-15, -14, 0.85f, -40))), style);
-        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             VisionPayload.CODEC.encode(buffer, payload);
             assertEquals(payload, VisionPayload.CODEC.decode(buffer));

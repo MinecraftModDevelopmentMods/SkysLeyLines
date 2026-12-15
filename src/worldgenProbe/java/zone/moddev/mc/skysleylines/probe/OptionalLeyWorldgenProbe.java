@@ -8,13 +8,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStartingEvent;
+import net.minecraftforge.registries.DeferredRegister;
 
 @Mod(OptionalLeyWorldgenProbe.MOD_ID)
 public final class OptionalLeyWorldgenProbe {
@@ -24,17 +24,18 @@ public final class OptionalLeyWorldgenProbe {
     private static volatile boolean starting = true;
     private static boolean present;
 
-    public OptionalLeyWorldgenProbe(IEventBus bus) {
+    public OptionalLeyWorldgenProbe() {
+        IEventBus bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         var features = DeferredRegister.create(Registries.FEATURE, MOD_ID);
         features.register("sample", SampleFeature::new);
         features.register(bus);
         present = ModList.get().isLoaded("skysleylines");
         StructureWorldgenProbe.register(bus, present);
         if (present) {
-            NeoForge.EVENT_BUS.addListener(OptionalLeyWorldgenProbe::load);
-            NeoForge.EVENT_BUS.addListener(OptionalLeyWorldgenProbe::unload);
+            MinecraftForge.EVENT_BUS.addListener(OptionalLeyWorldgenProbe::load);
+            MinecraftForge.EVENT_BUS.addListener(OptionalLeyWorldgenProbe::unload);
         }
-        NeoForge.EVENT_BUS.addListener((ServerStartingEvent event) -> starting = false);
+        MinecraftForge.EVENT_BUS.addListener((ServerStartingEvent event) -> starting = false);
     }
 
     private static void load(LevelEvent.Load event) {

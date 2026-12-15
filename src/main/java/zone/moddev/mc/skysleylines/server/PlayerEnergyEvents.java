@@ -1,15 +1,16 @@
 package zone.moddev.mc.skysleylines.server;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.event.OnDatapackSyncEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.TickEvent.ServerTickEvent;
 
 public final class PlayerEnergyEvents {
     private PlayerEnergyEvents() {}
 
-    public static void tick(ServerTickEvent.Post event) { LeyServerContext.playerEnergy(event.getServer()).tick(); }
+    public static void tick(ServerTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return; LeyServerContext.playerEnergy(event.getServer()).tick(); }
 
     public static void death(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player)

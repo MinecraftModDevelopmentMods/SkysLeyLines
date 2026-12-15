@@ -1,12 +1,12 @@
 # Pack maker guide
 
-For NeoForge 1.21.1, ship `config/skysleylines-common.toml` for new-world layout, base capacity, and base recharge. Ship `config/skysleylines-server.toml` for the default vision style, recharge override, and nexus capacity multiplier. An operator can place a copy in `<world>/serverconfig/` to tune one world. Reopen the world to apply capacity and recharge changes. The Ley Meter shows the effective capacity and refill time for the nexus you inspect. Use `/skysleylines profile` to check the world settings. See [configuration and save compatibility](CONFIGURATION.md).
+For Forge 1.20.1, ship `config/skysleylines-common.toml` for new-world layout, base capacity, and base recharge. Ship `defaultconfigs/skysleylines-server.toml` for the default vision style, recharge override, and nexus capacity multiplier. An operator can place a copy in `<world>/serverconfig/` to tune one world. Reopen the world to apply capacity and recharge changes. The Ley Meter shows the effective capacity and refill time for the nexus you inspect. Use `/skysleylines profile` to check the world settings. See [configuration and save compatibility](CONFIGURATION.md).
 
 From 0.5.5 you can configure player pools and react to balance and job events. See the [player energy guide](PLAYER_ENERGY.md) for examples and policy files.
 
 ## KubeJS
 
-The optional scripting bridge uses the NeoForge 1.21.1 stack. See [the release guide](RELEASE-0.5.6.md) for tested KubeJS and Rhino builds. Put these scripts on the server, or in the instance for single-player packs.
+The optional scripting bridge uses the Forge 1.20.1 stack. See [the release guide](RELEASE-0.5.6.md) for tested KubeJS and Rhino builds. Put these scripts on the server, or in the instance for single-player packs.
 
 Save this as `kubejs/startup_scripts/ley_currency.js` and restart the game or dedicated server.
 
@@ -86,4 +86,4 @@ craftingTable.addShapeless("pack_dowsing_rods", <item:skysleylines:dowsing_rods>
 
 For an FTB Quests discovery quest, use the rod item as an item task or reward. Pair the reward with a short instruction to leave the other hand empty and follow the turning rods. The Ley Meter is a separate operator tool.
 
-[KubeJS recipe guide](https://kubejs.com/wiki/tutorials/recipes/) · [CraftTweaker crafting table API](https://docs.blamejared.com/1.21.1/en/vanilla/api/recipe/manager/CraftingTableRecipeManager/) · [FTB Quests documentation](https://docs.feed-the-beast.com/mod-docs/1.21.1/mods/suite/Quests/Developer/Quests/Rewards/Command_Reward/)
+[KubeJS recipe guide](https://kubejs.com/wiki/tutorials/recipes/) · [CraftTweaker 1.20.1 crafting table API](https://docs.blamejared.com/1.20.1/en/vanilla/api/recipe/manager/CraftingTableRecipeManager/) · [FTB documentation](https://docs.feed-the-beast.com/)

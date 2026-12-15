@@ -1,7 +1,7 @@
 package zone.moddev.mc.skysleylines.probe;
 
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,14 +27,14 @@ import net.minecraft.world.level.levelgen.structure.*;
 import net.minecraft.world.level.levelgen.structure.pieces.*;
 import net.minecraft.world.level.levelgen.structure.placement.*;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.event.server.ServerStoppingEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.event.server.ServerStartedEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.registries.DeferredRegister;
 
 /** Test-only real placement, starts, and pieces, with identical pieces in measured and control runs. */
 final class StructureWorldgenProbe {
@@ -74,10 +74,10 @@ final class StructureWorldgenProbe {
         var pieces = DeferredRegister.create(Registries.STRUCTURE_PIECE, MOD);
         piece = pieces.register("nexus", () -> (StructurePieceType) (context, tag) -> new Marker(tag));
         pieces.register(bus);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, StructureWorldgenProbe::load);
-        NeoForge.EVENT_BUS.addListener(StructureWorldgenProbe::started);
-        NeoForge.EVENT_BUS.addListener(StructureWorldgenProbe::stopping);
-        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, StructureWorldgenProbe::stopped);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, StructureWorldgenProbe::load);
+        MinecraftForge.EVENT_BUS.addListener(StructureWorldgenProbe::started);
+        MinecraftForge.EVENT_BUS.addListener(StructureWorldgenProbe::stopping);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, StructureWorldgenProbe::stopped);
     }
 
     private static void load(LevelEvent.Load event) {
@@ -172,7 +172,7 @@ final class StructureWorldgenProbe {
             return OptionalSampler.sites(field, x, z);
         }
         PLACEMENTS.incrementAndGet();
-        long thread = Thread.currentThread().threadId();
+        long thread = Thread.currentThread().getId();
         var mx = java.lang.management.ManagementFactory.getThreadMXBean();
         boolean sampleColumns = BENCH && Math.floorMod(x + z, 4) == 0;
         long blocked = sampleColumns ? mx.getThreadInfo(thread).getBlockedCount() : 0;
@@ -203,7 +203,7 @@ final class StructureWorldgenProbe {
     }
 
     private static final class NexusPlacement extends StructurePlacement {
-        static final MapCodec<NexusPlacement> CODEC = MapCodec.unit(new NexusPlacement());
+        static final Codec<NexusPlacement> CODEC = Codec.unit(new NexusPlacement());
         NexusPlacement() { super(Vec3i.ZERO, FrequencyReductionMethod.DEFAULT, 1, 0, Optional.empty()); }
         @Override protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
             return !sites(state.randomState(), x, z, true).isEmpty();
@@ -212,7 +212,7 @@ final class StructureWorldgenProbe {
     }
 
     private static final class NexusStructure extends Structure {
-        static final MapCodec<NexusStructure> CODEC = simpleCodec(NexusStructure::new);
+        static final Codec<NexusStructure> CODEC = simpleCodec(NexusStructure::new);
         NexusStructure(StructureSettings settings) { super(settings); }
         @Override public StructureType<?> type() { return structure.get(); }
         @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
@@ -223,7 +223,7 @@ final class StructureWorldgenProbe {
                 if (!chunk.equals(new ChunkPos(site))) throw new IllegalStateException("Structure site owned by wrong chunk");
                 STARTS.add((exploration ? "exploration" : "spawn") + "\t" + site.toShortString());
             }
-            return Optional.of(new GenerationStub(sites.getFirst(), builder -> sites.forEach(site -> builder.addPiece(new Marker(site)))));
+            return Optional.of(new GenerationStub(sites.get(0), builder -> sites.forEach(site -> builder.addPiece(new Marker(site)))));
         }
     }
 

@@ -1,6 +1,6 @@
 # Configuration and world continuity
 
-Open **Mods → Sky’s Ley Lines → Config**. **New World Defaults** edits the settings that a world copies when its ley profile is first initialized. **Server Settings** is available in a local single-player world. It lets you pick the default Ley Vision style and tune nexus capacity and recharge. Reopen the world to apply capacity and recharge changes. The screen edits the server TOML that NeoForge loaded. Worlds using the instance server config share those settings. To make edits specific to one world, place a copy of the TOML in that world’s `serverconfig` folder before opening it. For a dedicated server or a LAN host, edit the server TOML with the world closed.
+Open **Mods → Sky’s Ley Lines → Config**. **New World Defaults** edits the settings that a world copies when its ley profile is first initialized. **Server Settings** is available in a local single-player world. It lets you pick the default Ley Vision style and tune nexus capacity and recharge. Reopen the world to apply capacity and recharge changes. The screen edits the server TOML that Forge loaded. Forge copies server defaults into each world’s `serverconfig` directory on first creation. Existing worlds retain their own server file. To make edits specific to one world, place a copy of the TOML in that world’s `serverconfig` folder before opening it. For a dedicated server or a LAN host, edit the server TOML with the world closed.
 
 `config/skysleylines-common.toml` contains defaults for NEW worlds. On first server start with the mod, the complete effective profile and version identifiers are saved in `<world>/data/skysleylines.dat`. Existing worlds retain those values even when installation defaults change. `/skysleylines profile` shows the saved values.
 
@@ -45,7 +45,7 @@ Equipped dowsing rods turn towards the closest ley line within 256 blocks while 
 
 `/skysleylines vision [on|off]` controls your personal operator view. Omit the argument to toggle it. Vision draws nearby lines and nexuses across loaded terrain in the Overworld, with a distance fade out to 320 blocks. It is a survey aid and works from above the vertical field band. The command needs permission level 2. The toggle ends on logout, respawn, or loss of operator permission. Child mods can grant temporary vision independently. Grants and operator toggles last for the session and consume no nexus power.
 
-Set `defaultVisionStyle` in `config/skysleylines-server.toml` to `"river"` (default), `"crackle"`, `"sparkles"`, or `"glow"`. For a single world, put the same file in `<world>/serverconfig/` to override the instance default. Edit the config while the world is closed. The setting applies to operator vision and unstyled grants in existing and new worlds. Styled grants can override it for the viewer while they are active. All four styles are visual overlays.
+Set `defaultVisionStyle` in `defaultconfigs/skysleylines-server.toml` to `"river"` (default), `"crackle"`, `"sparkles"`, or `"glow"`. For a single world, put the same file in `<world>/serverconfig/` to edit that world’s server settings. Edit the config while the world is closed. The setting applies to operator vision and unstyled grants in existing and new worlds. Styled grants can override it for the viewer while they are active. All four styles are visual overlays.
 
 ## Nexus pins
 

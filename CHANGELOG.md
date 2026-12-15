@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.6.120011 beta — Forge 1.20.1
+
+I've brought Sky's Ley Lines to Forge 1.20.1 with Java 17. It has the same shared
+nexus accounts, personal pools, timed transfers, operator tools and four vision
+styles as the 0.5.6 NeoForge version. KubeJS support uses the matching Forge stack.
+
+The ley layout, nexus identities, exact currency rules and ledger schemas are
+preserved. Forge has its own networking and lifecycle hooks, a Mods-list config
+editor, and prepared Eclipse launches.
+
+I've also fixed the Eclipse launch after changing Gradle caches. The generated
+launch now keeps Forge and Mixin on one runtime classpath and leaves the optional
+KubeJS libraries available to the editor without loading them in an ordinary run.
+
+Earlier entries below describe the NeoForge 1.21.1 releases.
+
 ## 0.5.6.121012 beta
 
 I’ve brought the guides in the JAR up to date with player pools, timed transfers, nexus pins, and the smaller nexus reserves. The Java quick start now shows how to get Ley Lines from MMD Maven, and the KubeJS guides cover player pools and job events.

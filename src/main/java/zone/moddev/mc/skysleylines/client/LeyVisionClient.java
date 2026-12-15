@@ -6,16 +6,16 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import zone.moddev.mc.skysleylines.SkysLeyLines;
 import zone.moddev.mc.skysleylines.core.VisionGeometry;
 import zone.moddev.mc.skysleylines.network.VisionSignals;
@@ -35,7 +35,8 @@ public final class LeyVisionClient {
     private LeyVisionClient() {}
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent.Post event) {
+    public static void tick(ClientTickEvent event) {
+        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
         ClientLevel level = Minecraft.getInstance().level;
         VisionGeometry current = VisionSignals.read(level);
         if (level == null || (current.reaches().isEmpty() && current.crossings().isEmpty())) {
@@ -47,7 +48,7 @@ public final class LeyVisionClient {
         patch = current;
         nextSample = tick + 10;
         var newSpans = new ArrayList<Span>();
-        double width = Math.clamp(current.lineHalfWidth() * 0.72, 0.8, 32);
+        double width = net.minecraft.util.Mth.clamp(current.lineHalfWidth() * 0.72, 0.8, 32);
         for (var reach : current.reaches()) sampleReach(level, reach, width, newSpans);
         spans = newSpans;
         var newPlumes = new ArrayList<Plume>();
@@ -74,8 +75,8 @@ public final class LeyVisionClient {
             double end = Math.min(length, next);
             Vec3 to = surface(level, reach.x0() + end * ux, reach.z0() + end * uz, reach.heightAt(end / length));
             if (from != null && to != null && end - at > 0.001) {
-                double startFade = Math.clamp(Math.min(at, length - at) / 12, 0, 1);
-                double endFade = Math.clamp(Math.min(end, length - end) / 12, 0, 1);
+                double startFade = net.minecraft.util.Mth.clamp(Math.min(at, length - at) / 12, 0, 1);
+                double endFade = net.minecraft.util.Mth.clamp(Math.min(end, length - end) / 12, 0, 1);
                 AABB bounds = new AABB(from, to).inflate(width * 1.5 + 2, 22, width * 1.5 + 2);
                 result.add(new Span(from, to, offset + at, -uz, ux, width, reach.strength(), startFade, endFade, bounds));
             }
@@ -101,7 +102,7 @@ public final class LeyVisionClient {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || (spans.isEmpty() && plumes.isEmpty())) return;
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null || VisionSignals.read(level) != patch) return;
-        double time = level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        double time = level.getGameTime() + event.getPartialTick();
         LeyVisionRenderer.draw(event, spans, plumes, time, VisionSignals.style());
     }
 

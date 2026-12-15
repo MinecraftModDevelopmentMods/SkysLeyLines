@@ -3,8 +3,8 @@ package zone.moddev.mc.skysleylines.api;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.Cancelable;
 
 /** Protection hooks for an atomic transfer from a retired pin to an active nexus. */
 public abstract class NexusRecoveryEvent extends Event {
@@ -23,7 +23,9 @@ public abstract class NexusRecoveryEvent extends Event {
     public ServerLevel level() { return level; }
     public Receipt receipt() { return receipt; }
 
-    public static final class Pre extends NexusRecoveryEvent implements ICancellableEvent {
+    @Cancelable
+
+    public static final class Pre extends NexusRecoveryEvent {
         public Pre(ServerLevel level, Receipt receipt) { super(level, receipt); }
     }
 

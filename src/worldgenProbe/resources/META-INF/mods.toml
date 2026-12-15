@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[3,)"
+loaderVersion="[47,)"
 license="LGPL-2.1"
 [[mods]]
 modId="leyworldgenprobe"
@@ -7,7 +7,7 @@ version="1"
 displayName="Disposable optional Ley Lines worldgen probe"
 [[dependencies.leyworldgenprobe]]
 modId="skysleylines"
-type="optional"
-versionRange="[0.5.5.121012]"
+mandatory=false
+versionRange="[0.5.6.120011]"
 ordering="AFTER"
 side="BOTH"

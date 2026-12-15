@@ -10,9 +10,9 @@ Acquire the service on the server thread. Call this from your progression logic 
 
 ```java
 var service = LeyLinesApi.playerPower(player.serverLevel().getServer());
-var aether = ResourceLocation.parse("example:aether");
+var aether = new ResourceLocation("example:aether");
 var source = new PowerRequest.Consumer(
-        ResourceLocation.parse("example:class_progression"), Optional.of(player.getUUID()));
+        new ResourceLocation("example:class_progression"), Optional.of(player.getUUID()));
 var opened = service.configure(player.getUUID(), aether,
         new PlayerPowerService.Settings(true, 1000, MagicAmount.fraction(3, 2)), source);
 ```
@@ -39,7 +39,7 @@ Use `Timing.instant()` for one all-or-nothing move, `Timing.duration(40)` to spr
 
 Starting a job reserves no funds or room. A timed job rechecks endpoints before each tranche. If funds or room run short, it moves what fits and ends with the reason. Nexus jobs are bound to the original nexus and require its chunk and the interaction position to remain loaded. A player can move within the eligible area. Moving away, changing dimension, disconnecting or dying ends the job. Transfers between players may start across dimensions by default, then stop if either changes dimension. An overloaded scheduler can take longer than the requested duration. Jobs end when the server stops. The last 1,024 terminal results are retained for the running server session.
 
-Listen to `PlayerPowerEvent.Pre` on the NeoForge game bus to cancel a proposed mutation. Its receipt includes the source, currency, amount, before/after pool values, optional nexus readings, and the interaction position when applicable. `PlayerPowerEvent.Post` follows a committed mutation. `JobFinished` reports the terminal reason and amount completed. Nexus withdrawals also run the existing nexus SPEND events with the actual player position. Conversions use the existing nexus CONVERT events. Read queries can run in callbacks. To perform another mutation in response, schedule it for a later server tick.
+Listen to `PlayerPowerEvent.Pre` on the Forge game bus to cancel a proposed mutation. Its receipt includes the source, currency, amount, before/after pool values, optional nexus readings, and the interaction position when applicable. `PlayerPowerEvent.Post` follows a committed mutation. `JobFinished` reports the terminal reason and amount completed. Nexus withdrawals also run the existing nexus SPEND events with the actual player position. Conversions use the existing nexus CONVERT events. Read queries can run in callbacks. To perform another mutation in response, schedule it for a later server tick.
 
 ## Pack and server policy
 

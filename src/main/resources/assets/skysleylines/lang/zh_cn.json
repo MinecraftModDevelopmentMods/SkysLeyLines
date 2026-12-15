@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "请先创建对应的迁移预览。",
   "command.skysleylines.rates.applied": "已应用汇率迁移。原账本已备份至 world/data。",
   "command.skysleylines.rates.stale": "迁移已取消或预览已过期，请重新预览。",
-  "command.skysleylines.rates.failed": "迁移被拒绝，账本未变更：%s"
+  "command.skysleylines.rates.failed": "迁移被拒绝，账本未变更：%s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

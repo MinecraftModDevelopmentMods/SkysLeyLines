@@ -97,5 +97,6 @@
   "command.skysleylines.rates.missing_preview": "Maak eerst een passend migratievoorbeeld.",
   "command.skysleylines.rates.applied": "Migratie toegepast. Vorig grootboek staat als reservekopie in world/data.",
   "command.skysleylines.rates.stale": "Migratie geannuleerd of voorbeeld verouderd. Maak een nieuw voorbeeld.",
-  "command.skysleylines.rates.failed": "Migratie geweigerd. Grootboek ongewijzigd: %s"
+  "command.skysleylines.rates.failed": "Migratie geweigerd. Grootboek ongewijzigd: %s",
+  "config.skysleylines.local_server": "Open a local world to edit its server settings. Dedicated server settings are managed on the server."
 }

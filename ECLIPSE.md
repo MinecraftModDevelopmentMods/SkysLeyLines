@@ -1,35 +1,48 @@
-# Eclipse setup
+# Eclipse setup — Forge 1.20.1
 
-Import the inner `SkysLeyLines` directory as an existing Gradle project. The outer `skysleylines 121NEO` directory is the Eclipse workspace, not the Gradle project.
+Use `D:\MinecraftMineralogy\skysleylines 1201` as the Eclipse workspace and import
+its inner `SkysLeyLines` folder as an existing Gradle project. The project name
+is **SkysLeyLines**. Keep the NeoForge checkout in its separate workspace.
 
-In project **Properties > Gradle**, enable **Override workspace settings** and use:
+In **Properties → Gradle**, override workspace settings for this project:
 
-- Gradle wrapper (9.2.1).
-- Gradle user home: `D:\MinecraftMineralogy\.gradle-verify-cache`.
-- Java home: `C:\Users\johnb\.jdks\temurin-21.0.7+6`.
+- Gradle wrapper **8.8**.
+- Java home: a full **Java 17** JDK.
+- Gradle user home: `D:\GradleCaches\skysleylines-1201` for the prepared local build.
 
-These settings are specific to this project. Keep other workspaces' Gradle homes and Java versions unchanged. A Gradle launch that does not override settings inherits this build's configuration from its working directory.
+The current local JDK is
+`D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2`.
+Other computers can use their own Java 17 installation and Gradle cache.
 
-Right-click the project and choose **Gradle > Refresh Gradle Project**. Wait for synchronization and its preparation tasks to finish. The production source roots are `src/main/java` and processed `build/resources/main`; tests and the validation consumer are available through their explicit Gradle tasks.
+Refresh the Gradle project, then run `genEclipseRuns`, `eclipse` and
+`verifyEclipseProductionClasspath`. The generated **runClient** and **runServer**
+group launches prepare their inputs before launching Forge. The Gradle Tasks view
+also provides `runClient` and `runServer`. Do not launch the mod entry-point class.
 
-To run the client, use **Run > Run Configurations > Gradle Task > SkysLeyLines - runClient**, with task `runClient` and working directory `${workspace_loc:/SkysLeyLines}`. The same task is available in the Gradle Tasks view. Run `runServer` explicitly for a dedicated server. Do not launch the mod entry-point class as a standalone Java application.
+The ordinary Eclipse model contains `src/main/java` and processed
+`build/resources/main`, both compiled into `bin/main`. Tests and the disposable
+consumers stay out of ordinary launches. The generated `MOD_CLASSES` retains both
+classes and resources roots at that merged output so Forge discovers the mod.
+The Windows client launch includes the quoted, verified GLFW runtime path.
 
-NeoGradle also generates its own prepared Java/group launches under `.eclipse/configurations` during import. Keep those generated rather than hand-maintaining Forge-era launch files. No `genEclipseRuns` task is used.
+The generated Java launches have an explicit runtime classpath. Forge's bootstrap,
+game libraries and Mixin all come from the same generated setup. KubeJS and Rhino
+remain available to the editor for compiling the optional integration, and stay
+out of the ordinary launch. Gradle refresh regenerates the launches as well.
 
-Windows x64 client launches now select the verified project GLFW runtime automatically. Keep `runtime/windows-x86_64` with this checkout. Refresh the Gradle project after updating the build, or run both setup commands below; the Tooling API check regenerates and verifies the prepared Java launch's native-library argument. [GLFW.md](GLFW.md) explains the native window-ownership fix and external-launcher setup.
-
-The build's Eclipse model coalesces duplicate library paths while retaining source attachments and sets the project encoding to UTF-8. `verifyEclipseProductionClasspath` rejects duplicate entries, missing NeoForge sources, raw resource roots, and test/probe leakage. To regenerate and check from PowerShell:
+If a launch reports that `fmlloader` reads more than one `org.spongepowered.mixin`
+module, regenerate the Eclipse setup with the commands below. This can happen when
+an older launch points at one Gradle cache and Eclipse has refreshed its default
+project classpath from another. Keep the explicit launch classpath; don't replace
+it with the default project classpath or copy an old launch from another checkout.
 
 ```powershell
-$env:JAVA_HOME='C:\Users\johnb\.jdks\temurin-21.0.7+6'
-$env:Path="$env:JAVA_HOME\bin;$env:Path"
-$env:GRADLE_USER_HOME='D:\MinecraftMineralogy\.gradle-verify-cache'
-.\gradlew.bat eclipse verifyEclipseProductionClasspath --offline --no-daemon --max-workers=2
+$env:JAVA_HOME='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2'
+$env:GRADLE_USER_HOME='D:\GradleCaches\skysleylines-1201'
+.\gradlew.bat genEclipseRuns eclipse verifyEclipseProductionClasspath --max-workers=2
 .\scripts\Verify-EclipseModel.ps1
 ```
 
-The second check queries the actual Eclipse Tooling API model, with NeoGradle's IDE-import hooks enabled. It runs separately from Gradle tasks to avoid starting a nested build against the same project/cache. Use one Gradle operation at a time, including Eclipse synchronization.
-
-Before future cleans, preserve the existing runtime evidence and copied worlds. Eclipse setup itself does not require cleaning the build, deleting `.metadata`, or resetting world data.
-
-If import or refresh appears to do nothing, check **Window > Show View > Error Log**. Buildship can report a missing root-project location there without creating a Problems marker. The `.settings/org.eclipse.buildship.core.prefs` file must contain `connection.project.dir=` (an empty value is correct for this root project). The setup task now preserves Buildship's existing preferences and supplies that key when missing; rerun the commands above, refresh the project files with F5, then refresh Gradle. Keep this project's Java and Gradle-home overrides as listed above when importing again.
+If the checkout moves, regenerate the launches. A clean build can remove launch
+inputs; the group launch's preparation step recreates them. Keep one Gradle process
+at a time against this project and cache, including Eclipse Gradle synchronization.
