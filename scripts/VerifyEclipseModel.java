@@ -4,7 +4,7 @@ import java.util.*;
 import org.gradle.tooling.*;
 import org.gradle.tooling.model.eclipse.EclipseProject;
 
-/** Uses the Eclipse Tooling model consumed by Buildship, including NeoGradle's IDE-import hooks. */
+/** Uses the Eclipse Tooling model consumed by Buildship, including IDE-import hooks. */
 public final class VerifyEclipseModel {
     public static void main(String[] args) throws Exception {
         var projectDir = new File(args[0]);

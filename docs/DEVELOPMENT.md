@@ -16,6 +16,12 @@ $env:GRADLE_USER_HOME='D:\GradleCaches\skysleylines-1201'
 Use your own full Java 17 JDK and cache on another computer. Run one Gradle task at
 a time against a checkout/cache. See the repository's [Eclipse guide](../ECLIPSE.md).
 The generated launches discover production classes/resources in `bin/main`.
+Their explicit runtime entries use Forge's generated Minecraft classpath, keeping
+bootstrap and game libraries in one cache even when Buildship refreshes the editor
+model from another. Compile-only KubeJS/Rhino libraries stay out of ordinary runs.
+`verifyEclipseProductionClasspath` checks both launches and their bootstrap paths;
+`scripts/Invoke-EclipseLaunch.py` exercises those actual Java launch settings in a
+disposable directory, independently of Gradle's runClient classpath.
 `verifyArtifacts` audits the ordinary reobfuscated JAR and bundled guides; it is
 included in `check`. Tests and probe consumers never enter that JAR.
 

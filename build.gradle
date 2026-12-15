@@ -194,7 +194,7 @@ eclipse {
             cp.entries.findAll { it instanceof SourceFolder }.each { it.output = 'bin/main' }
         }
     }
-    synchronizationTasks 'prepareEclipseResources', 'configureEclipseEncoding'
+    synchronizationTasks 'prepareEclipseResources', 'configureEclipseEncoding', 'genEclipseRuns'
 }
 tasks.named('eclipse') {
     dependsOn tasks.named('prepareEclipseResources'), tasks.named('configureEclipseEncoding')
@@ -253,6 +253,39 @@ tasks.register('verifyEclipseProductionClasspath') {
             if (roots != "skysleylines%%${file('bin/main').absolutePath}${File.pathSeparator}skysleylines%%${file('bin/main').absolutePath}") {
                 throw new GradleException("Eclipse ${side} launch does not discover the production output")
             }
+            if (launch.booleanAttribute.find { it.@key.text() == 'org.eclipse.jdt.launching.DEFAULT_CLASSPATH' }.@value.text() != 'false') {
+                throw new GradleException("Eclipse ${side} launch must not use the project's compile classpath")
+            }
+            def runtime = launch.listAttribute.find { it.@key.text() == 'org.eclipse.jdt.launching.CLASSPATH' }
+                    .listEntry.collect { entry ->
+                        def archive = new XmlSlurper().parseText(entry.@value.text())
+                        if (archive.@type.text() != '2' || archive.@path.text() != '3') {
+                            throw new GradleException("Unexpected Eclipse ${side} runtime entry")
+                        }
+                        file(archive.@externalArchive.text()).canonicalFile
+                    }
+            def legacy = file("build/classpath/run${side}_minecraftClasspath.txt").readLines('UTF-8')
+                    .findAll { !it.isBlank() }.collect { file(it).canonicalFile }
+            def expectedRuntime = ([file('bin/main').canonicalFile] + legacy).unique()
+            if (runtime != expectedRuntime) {
+                throw new GradleException("Eclipse ${side} runtime differs from its generated Forge classpath")
+            }
+            if (runtime.any { it.path =~ /(?i)(kubejs|rhino|architectury|junit|opentest4j|mockito|bytebuddy|runtimeprobe|worldgenprobe)/ }) {
+                throw new GradleException("Compile-only or test dependency in Eclipse ${side} runtime")
+            }
+            if (runtime.count { it.name == 'mixin-0.8.5.jar' } != 1) {
+                throw new GradleException("Expected exactly one Mixin runtime in Eclipse ${side}")
+            }
+            def vm = launch.stringAttribute.find { it.@key.text() == 'org.eclipse.jdt.launching.VM_ARGUMENTS' }.@value.text()
+            def modulePath = vm =~ /(?:^|\s)-p\s+(?:"([^"]+)"|(\S+))/
+            if (!modulePath.find()) throw new GradleException("Missing Eclipse ${side} bootstrap module path")
+            def modules = (modulePath.group(1) ?: modulePath.group(2)).split(java.util.regex.Pattern.quote(File.pathSeparator))
+                    .collect { file(it).canonicalFile }
+            (runtime + modules).groupBy { it.name.toLowerCase(Locale.ROOT) }.each { name, copies ->
+                if (copies.unique().size() > 1) {
+                    throw new GradleException("Eclipse ${side} mixes copies of ${name} from different paths: ${copies}")
+                }
+            }
         }
     }
 }
@@ -268,7 +301,26 @@ tasks.configureEach { if (name == 'genEclipseRuns') {
             def text = launchFile.getText('UTF-8').replaceAll(/(<mapEntry key="MOD_CLASSES" value=")[^"]*("\/?>)/) {
                 all, prefix, suffix -> prefix + "skysleylines%%${root}${File.pathSeparator}skysleylines%%${root}" + suffix
             }
-            launchFile.setText(text, 'UTF-8')
+            // Eclipse's default runtime includes compileOnly libraries and follows
+            // Buildship's current cache. Forge's generated module/legacy paths may
+            // belong to another cache, producing two modules with the same name.
+            // Bind the launch to the exact runtime paths generated together by FG.
+            def launch = new groovy.xml.XmlParser().parseText(text)
+            launch.children().findAll { it instanceof Node && it.attribute('key') in [
+                    'org.eclipse.jdt.launching.DEFAULT_CLASSPATH', 'org.eclipse.jdt.launching.CLASSPATH',
+                    'org.eclipse.jdt.launching.ATTR_EXCLUDE_TEST_CODE'] }.each { launch.remove(it) }
+            new Node(launch, 'booleanAttribute', [key: 'org.eclipse.jdt.launching.DEFAULT_CLASSPATH', value: 'false'])
+            new Node(launch, 'booleanAttribute', [key: 'org.eclipse.jdt.launching.ATTR_EXCLUDE_TEST_CODE', value: 'true'])
+            def classpath = new Node(launch, 'listAttribute', [key: 'org.eclipse.jdt.launching.CLASSPATH'])
+            def runtime = ([file('bin/main')] + file("build/classpath/run${side}_minecraftClasspath.txt")
+                    .readLines('UTF-8').findAll { !it.isBlank() }.collect { file(it) })
+                    .collect { it.canonicalFile }.unique()
+            runtime.each { archive ->
+                def entry = new Node(null, 'runtimeClasspathEntry',
+                        [externalArchive: archive.absolutePath, path: '3', type: '2'])
+                new Node(classpath, 'listEntry', [value: groovy.xml.XmlUtil.serialize(entry)])
+            }
+            launchFile.setText(groovy.xml.XmlUtil.serialize(launch), 'UTF-8')
         }
     }
 } }

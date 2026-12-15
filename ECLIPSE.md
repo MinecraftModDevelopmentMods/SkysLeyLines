@@ -25,6 +25,17 @@ consumers stay out of ordinary launches. The generated `MOD_CLASSES` retains bot
 classes and resources roots at that merged output so Forge discovers the mod.
 The Windows client launch includes the quoted, verified GLFW runtime path.
 
+The generated Java launches have an explicit runtime classpath. Forge's bootstrap,
+game libraries and Mixin all come from the same generated setup. KubeJS and Rhino
+remain available to the editor for compiling the optional integration, and stay
+out of the ordinary launch. Gradle refresh regenerates the launches as well.
+
+If a launch reports that `fmlloader` reads more than one `org.spongepowered.mixin`
+module, regenerate the Eclipse setup with the commands below. This can happen when
+an older launch points at one Gradle cache and Eclipse has refreshed its default
+project classpath from another. Keep the explicit launch classpath; don't replace
+it with the default project classpath or copy an old launch from another checkout.
+
 ```powershell
 $env:JAVA_HOME='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2'
 $env:GRADLE_USER_HOME='D:\GradleCaches\skysleylines-1201'

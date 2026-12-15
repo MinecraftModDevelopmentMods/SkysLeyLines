@@ -11,6 +11,10 @@ preserved. Forge has its own networking and lifecycle hooks, a Mods-list config
 editor, and prepared Eclipse launches. This candidate is local for testing; it
 has not been pushed or published.
 
+I've also fixed the Eclipse launch after changing Gradle caches. The generated
+launch now keeps Forge and Mixin on one runtime classpath and leaves the optional
+KubeJS libraries available to the editor without loading them in an ordinary run.
+
 Earlier entries below describe the NeoForge 1.21.1 releases.
 
 ## 0.5.6.121012 beta
