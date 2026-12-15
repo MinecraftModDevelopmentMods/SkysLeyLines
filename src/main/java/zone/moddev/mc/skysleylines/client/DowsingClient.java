@@ -42,16 +42,16 @@ import zone.moddev.mc.skysleylines.network.DowsingSignals;
 
 
 public final class DowsingClient {
-    // In 1.20.1, the inventory variant adds "item/" when resolving the JSON.
-    static final ModelResourceLocation ROD = new ModelResourceLocation(new ResourceLocation("skysleylines:dowsing_rod"), "inventory");
-    static final ModelResourceLocation ICON = new ModelResourceLocation(new ResourceLocation("skysleylines:dowsing_rods_inventory"), "inventory");
+    // Native 1.21 standalone models use their explicit item/ resource paths.
+    static final ModelResourceLocation ROD = new ModelResourceLocation(ResourceLocation.parse("skysleylines:item/dowsing_rod"), "inventory");
+    static final ModelResourceLocation ICON = new ModelResourceLocation(ResourceLocation.parse("skysleylines:item/dowsing_rods_inventory"), "inventory");
     private static final Map<UUID, DowsingMotion> MOTIONS = new HashMap<>();
     private static final DowsingMotion STILL = new DowsingMotion();
     private static ClientLevel lastLevel;
     private static PlayerModel<AbstractClientPlayer> wideHands, slimHands;
 
-    public static void register(IEventBus bus) {
-        ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+    public static void register(IEventBus bus, net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext context) {
+        context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((client, parent) -> new LeyConfigSection(parent)));
         bus.addListener((ModelEvent.RegisterAdditional event) -> { event.register(ROD); event.register(ICON); });
 
@@ -60,7 +60,7 @@ public final class DowsingClient {
         bus.addListener((EntityRenderersEvent.AddLayers event) -> {
             wideHands = slimHands = null; // Also invalidated on resource/model reload.
             for (var skin : event.getSkins()) {
-                PlayerRenderer renderer = event.getSkin(skin);
+                PlayerRenderer renderer = event.getPlayerSkin(skin);
                 if (renderer != null) renderer.addLayer(new DowsingPlayerLayer(renderer));
             }
         });
@@ -124,7 +124,7 @@ public final class DowsingClient {
 
     private static void renderHand(AbstractClientPlayer player, boolean left, PoseStack pose, MultiBufferSource buffers, int light) {
         var mc = Minecraft.getInstance();
-        boolean slim = "slim".equals(player.getModelName());
+        boolean slim = player.getSkin().model() == net.minecraft.client.resources.PlayerSkin.Model.SLIM;
         if (slim ? slimHands == null : wideHands == null) {
             var model = new PlayerModel<AbstractClientPlayer>(mc.getEntityModels().bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim);
             if (slim) slimHands = model; else wideHands = model;
@@ -137,7 +137,7 @@ public final class DowsingClient {
         pose.pushPose();
         pose.mulPose(Axis.XP.rotationDegrees(-65));
         pose.translate(left ? -0.0625 : 0.0625, -0.625, 0);
-        var texture = player.getSkinTextureLocation();
+        var texture = player.getSkin().texture();
         arm.render(pose, buffers.getBuffer(RenderType.entitySolid(texture)), light, OverlayTexture.NO_OVERLAY);
         if (player.isModelPartShown(left ? net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE : net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE)) {
             sleeve.render(pose, buffers.getBuffer(RenderType.entityTranslucent(texture)), light, OverlayTexture.NO_OVERLAY);

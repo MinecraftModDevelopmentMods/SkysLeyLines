@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.6.121011 — Forge 1.21.1
+
+I've brought Sky's Ley Lines to Forge 1.21.1. It has the same seeded field, nexus accounts, personal energy pools, timed transfers, pins, meter and four Ley Vision styles as the existing branches. This build needs Java 21 and Forge 52.1.21.
+
+The Java API stays at version 2 and the ledger formats stay the same. KubeJS has no Forge 1.21.1 build, so this branch provides Java, config, datapack and command integration without the scripting plugin. The Forge 1.20.1 and NeoForge 1.21.1 branches continue to support their matching KubeJS versions.
+
+Future ports will go out as releases. This candidate stays local until I've tested it.
+
+
 ## 0.5.6.120011 beta — Forge 1.20.1
 
 I've brought Sky's Ley Lines to Forge 1.20.1 with Java 17. It has the same shared

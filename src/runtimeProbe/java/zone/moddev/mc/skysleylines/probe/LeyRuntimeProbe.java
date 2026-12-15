@@ -27,19 +27,19 @@ import zone.moddev.mc.skysleylines.api.*;
 /** Intentionally separate consumer used only in labelled disposable probe runtimes. */
 @Mod("leyruntimeprobe")
 public final class LeyRuntimeProbe {
-    private static final ResourceLocation AETHER=new ResourceLocation("leyruntimeprobe:aether"), ELECTRIC=new ResourceLocation("leyruntimeprobe:electric"), MANA=new ResourceLocation("leyruntimeprobe:mana");
-    private static final PowerRequest.Consumer PLANT=new PowerRequest.Consumer(new ResourceLocation("leyruntimeprobe:plant"));
-    private static final PowerRequest.Consumer DENIED=new PowerRequest.Consumer(new ResourceLocation("leyruntimeprobe:denied"));
+    private static final ResourceLocation AETHER=ResourceLocation.parse("leyruntimeprobe:aether"), ELECTRIC=ResourceLocation.parse("leyruntimeprobe:electric"), MANA=ResourceLocation.parse("leyruntimeprobe:mana");
+    private static final PowerRequest.Consumer PLANT=new PowerRequest.Consumer(ResourceLocation.parse("leyruntimeprobe:plant"));
+    private static final PowerRequest.Consumer DENIED=new PowerRequest.Consumer(ResourceLocation.parse("leyruntimeprobe:denied"));
     private static int posts, reentrancies;
     private static NexusPowerService current;
     public LeyRuntimeProbe() {
         IEventBus bus = net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener((FMLCommonSetupEvent e)->e.enqueueWork(()->{
-            LeyVision.registerStyle(new ResourceLocation("leyruntimeprobe:goggles"),
+            LeyVision.registerStyle(ResourceLocation.parse("leyruntimeprobe:goggles"),
                     new LeyVisionStyle(LeyVisionStyle.Pattern.CRACKLE, 0xffb54b, 0xff683b, 0.85f, 1.25f));
-            LeyLinesApi.paradigms().register(new Paradigm<>(new ResourceLocation("leyruntimeprobe:technomancy"), "child-owned-config",
+            LeyLinesApi.paradigms().register(new Paradigm<>(ResourceLocation.parse("leyruntimeprobe:technomancy"), "child-owned-config",
                 List.of(new Paradigm.Currency(AETHER,()->MagicAmount.of(Long.getLong("skysleylines.probeRate",1000))),new Paradigm.Currency(ELECTRIC,()->MagicAmount.of(10000)))));
-            LeyLinesApi.paradigms().register(new Paradigm<>(new ResourceLocation("leyruntimeprobe:mage"), null,
+            LeyLinesApi.paradigms().register(new Paradigm<>(ResourceLocation.parse("leyruntimeprobe:mage"), null,
                 List.of(new Paradigm.Currency(MANA,()->MagicAmount.of(10)))));
         }));
         MinecraftForge.EVENT_BUS.addListener((NexusTransactionEvent.Pre e)->{
@@ -53,6 +53,7 @@ public final class LeyRuntimeProbe {
         MinecraftForge.EVENT_BUS.addListener((NexusTransactionEvent.Post e)->posts++);
         MinecraftForge.EVENT_BUS.addListener(LeyRuntimeProbe::started);
         MinecraftForge.EVENT_BUS.addListener(PlayerEnergyProbe::run);
+        MinecraftForge.EVENT_BUS.addListener(PlayerEnergyProbe::tick);
         MinecraftForge.EVENT_BUS.addListener(LeyRuntimeProbe::commands);
     }
     private static void commands(RegisterCommandsEvent event) {
@@ -139,7 +140,7 @@ public final class LeyRuntimeProbe {
                 require(current.rates().get(AETHER).equals(MagicAmount.of(1000)),"Configured rate silently replaced saved world rate");
                 if(Boolean.getBoolean("skysleylines.probeMigrate")) {
                     var path=server.getWorldPath(LevelResource.ROOT).resolve("data/skysleylines.dat");
-                    long revision=NbtIo.readCompressed(path.toFile()).getCompound("data").getLong("revision");
+                    long revision=NbtIo.readCompressed(path, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data").getLong("revision");
                     var beforeMigration=current.quoteAt(x,y,z).orElseThrow().account();
                     require(server.getCommands().getDispatcher().execute("skysleylines rates preview",server.createCommandSourceStack())==1,"Migration preview failed");
                     require(server.getCommands().getDispatcher().execute("skysleylines rates apply "+revision,server.createCommandSourceStack())==1,"Migration apply failed");

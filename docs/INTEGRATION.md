@@ -1,8 +1,11 @@
 # Java integration quick start
 
-Compile against the ordinary Sky’s Ley Lines JAR for Forge 1.20.1. Install that mod separately in the runtime. If your integration is optional, declare it as optional in `META-INF/mods.toml` and use a dedicated integration class. Check `ModList.get().isLoaded("skysleylines")` before loading that class so your mod can start when the dependency is absent.
+**Forge 1.21.1:** KubeJS has no published build for this loader/version. Any KubeJS sections below are reference material for the supported Forge 1.20.1 and NeoForge 1.21.1 branches. This JAR ships no KubeJS plugin. Java APIs, server config, policy datapacks and commands remain available.
 
-This Forge port is a local candidate awaiting a user test; it has not been published to MMD Maven. During testing use the local JAR override below. After publication, use the matching ordinary artifact from MMD Maven with ForgeGradle deobfuscation:
+
+Compile against the ordinary Sky’s Ley Lines JAR for Forge 1.21.1. Install that mod separately in the runtime. If your integration is optional, declare it as optional in `META-INF/mods.toml` and use a dedicated integration class. Check `ModList.get().isLoaded("skysleylines")` before loading that class so your mod can start when the dependency is absent.
+
+This Forge port is a local candidate awaiting a user test; it has not been published to MMD Maven. During testing use the local JAR override below. After publication, use the matching ordinary artifact from MMD Maven with official runtime names:
 
 ```groovy
 repositories {
@@ -13,16 +16,16 @@ repositories {
 }
 
 dependencies {
-    compileOnly fg.deobf('zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.120011')
+    compileOnly 'zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.121011'
 }
 ```
 
-For a candidate awaiting publication, copy the exact local JAR into your mod's `libs` directory and use a temporary flat-directory repository. ForgeGradle cannot deobfuscate a `files(...)` dependency; use the module declaration below so it remaps Minecraft references for development.
+For a candidate awaiting publication, copy the exact local JAR into your mod's `libs` directory and use a temporary flat-directory repository. Forge 1.21.1 uses official runtime names. Use the ordinary module dependency below, without `fg.deobf`.
 
 ```groovy
 repositories { flatDir { dirs 'libs' } }
 dependencies {
-    compileOnly fg.deobf('zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.120011')
+    compileOnly 'zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.121011'
 }
 ```
 
@@ -32,7 +35,7 @@ Stage the ordinary dependency JAR as a mod in your development run's `mods` dire
 [[dependencies.yourmod]]
 modId="skysleylines"
 mandatory=false
-versionRange="[0.5.6.120011]"
+versionRange="[0.5.6.121011]"
 ordering="AFTER"
 side="BOTH"
 ```

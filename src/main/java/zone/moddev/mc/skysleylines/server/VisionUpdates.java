@@ -84,7 +84,7 @@ public final class VisionUpdates {
         MinecraftServer server = event.getServer();
         long now = server.overworld().getGameTime();
         if (SESSIONS.isEmpty()) return;
-        var fallback = STYLES.require(new ResourceLocation("skysleylines", LeyConfig.DEFAULT_VISION_STYLE.get()));
+        var fallback = STYLES.require(ResourceLocation.fromNamespaceAndPath("skysleylines", LeyConfig.DEFAULT_VISION_STYLE.get()));
         var entries = SESSIONS.entrySet().iterator();
         while (entries.hasNext()) {
             var entry = entries.next();

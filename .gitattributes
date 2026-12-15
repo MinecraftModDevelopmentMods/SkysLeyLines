@@ -4,5 +4,6 @@
 *.dll binary
 
 # Gradle packages these files verbatim. Keep their bytes stable across checkouts.
-docs/*.md -text
+docs/*.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
+docs/**/*.md -text whitespace=trailing-space,space-before-tab,cr-at-eol
 src/main/resources/assets/** -text whitespace=trailing-space,space-before-tab,cr-at-eol

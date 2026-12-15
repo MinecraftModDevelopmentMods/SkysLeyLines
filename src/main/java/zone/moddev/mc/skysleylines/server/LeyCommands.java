@@ -21,7 +21,7 @@ import static zone.moddev.mc.skysleylines.server.LeyCommandText.command;
 
 /** Operator diagnostics read the field and reserves without loading chunks or consuming power. */
 public final class LeyCommands {
-    private static final ResourceLocation RECOVERY_CONSUMER = new ResourceLocation("skysleylines:operator_recovery");
+    private static final ResourceLocation RECOVERY_CONSUMER = ResourceLocation.parse("skysleylines:operator_recovery");
     private static final Map<MinecraftServer, Map<String, RateMigration>> PREVIEWS = new IdentityHashMap<>();
     private LeyCommands() {}
     public static void register(RegisterCommandsEvent event) {

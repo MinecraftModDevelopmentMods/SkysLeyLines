@@ -5,8 +5,8 @@ param(
     [switch]$MigrateRates,
     [string]$CandidateJar,
     [string]$AdditionalMod,
-    [string]$InstalledRuntime='D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10',
-    [string]$Java='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
+    [string]$InstalledRuntime='D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.21.1-52.1.21',
+    [string]$Java='D:\GradleCaches\minecraft-mods-shared\jdks\microsoft-21-amd64-windows.2\bin\java.exe'
 )
 # Share immutable runtime dependencies; keep native copying for mutable data.
 $sharedRuntimeModule20261116 = 'D:/MinecraftMineralogy/.agents/powershell/SharedRuntime.psm1'
@@ -43,16 +43,13 @@ if($Phase -eq 'fresh') {
     if(Test-Path -LiteralPath $previous){Copy-SharedRuntimeItem -LiteralPath $previous -Destination (Join-Path $run 'fresh-logs') -Recurse}
 }
 $libraryRoot=([IO.Path]::GetFullPath((Join-Path $InstalledRuntime 'libraries'))).Replace('\','/')
-$source=Join-Path $InstalledRuntime 'libraries\net\minecraftforge\forge\1.20.1-47.4.10\win_args.txt'
-$lines=Get-Content -LiteralPath $source
-$arguments=foreach($line in $lines){
-    $expanded=$line.Replace('libraries/',$libraryRoot+'/').Replace('-DlibraryDirectory=libraries','-DlibraryDirectory='+$libraryRoot)
-    if($expanded -match '^(-p|--module-path|--class-path|-cp)\s+(.+)$'){$Matches[1]; '"'+$Matches[2]+'"'}
-    elseif($expanded.StartsWith('-D') -and $expanded.Contains(' ')){'"'+$expanded+'"'}
-    else{$expanded}
+$shim=Join-Path $InstalledRuntime 'forge-1.21.1-52.1.21-shim.jar'
+if(!(Test-Path -LiteralPath $shim)){throw 'Install the matching official Forge server runtime first'}
+if(!(Test-Path -LiteralPath (Join-Path $run 'libraries'))){
+    New-Item -ItemType Junction -Path (Join-Path $run 'libraries') -Target (Join-Path $InstalledRuntime 'libraries') | Out-Null
 }
 $argsPath=Join-Path $run 'server.args'
-$arguments | Set-Content -LiteralPath $argsPath -Encoding utf8
+@('-Djava.net.preferIPv6Addresses=system','-jar',('"'+$shim+'"')) | Set-Content -LiteralPath $argsPath -Encoding utf8
 $flags=@('-Xmx2G')
 if($Probe){$flags+=@('-Dskysleylines.runtimeProbe=true',('-Dskysleylines.probePhase='+$Phase))}
 if($MigrateRates){$flags+=@('-Dskysleylines.probeMigrate=true','-Dskysleylines.probeRate=2000')}

@@ -22,10 +22,10 @@ public final class VerifyEclipseModel {
                 String key = System.getProperty("os.name").startsWith("Windows") ? name.toLowerCase(Locale.ROOT) : name;
                 if (!seen.add(key)) throw new IllegalStateException("Duplicate Eclipse Tooling library: " + name);
                 if (key.matches(".*(?:junit|opentest4j|mockito|bytebuddy|runtimeprobe).*")) throw new IllegalStateException("Test dependency in Eclipse model: " + name);
-                if (name.endsWith("/forge-1.20.1-47.4.10_mapped_official_1.20.1-recomp.jar")) neo++;
+                if (name.endsWith("/forge-1.21.1-52.1.21.jar")) neo++;
                 libraries++;
             }
-            if (neo != 1) throw new IllegalStateException("Expected exactly one mapped Forge jar, found " + neo);
+            if (neo != 1) throw new IllegalStateException("Expected exactly one native Forge jar, found " + neo);
             var sources = new TreeSet<String>();
             for (var source : model.getSourceDirectories()) sources.add(source.getPath().replace('\\', '/'));
             if (!sources.equals(Set.of("src/main/java", "build/resources/main"))) throw new IllegalStateException("Unexpected Eclipse sources: " + sources);

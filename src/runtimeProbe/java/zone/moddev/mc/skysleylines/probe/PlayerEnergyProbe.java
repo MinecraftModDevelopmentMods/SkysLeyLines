@@ -8,11 +8,31 @@ import zone.moddev.mc.skysleylines.api.*;
 import zone.moddev.mc.skysleylines.api.PlayerPowerService.Settings;
 
 final class PlayerEnergyProbe {
-    private static final ResourceLocation AETHER = new ResourceLocation("leyruntimeprobe:aether");
+    private static final ResourceLocation AETHER = ResourceLocation.parse("leyruntimeprobe:aether");
     private static final PowerRequest.Consumer ACCEPT = source("player_probe");
     private static final PowerRequest.Consumer DENY = source("deny_player_probe");
 
     private PlayerEnergyProbe() {}
+    private static PlayerPowerService timed;
+    private static UUID timedId;
+    private static int elapsed;
+    private static net.minecraft.core.BlockPos anchor;
+    private static long beforeUnits;
+    private static int finished;
+
+    static void tick(net.minecraftforge.event.TickEvent.ServerTickEvent.Post event) {
+        if (timed == null) return;
+        if (++elapsed > 60) throw new IllegalStateException("Timed conversion never completed on native server ticks");
+        var job = timed.job(timedId);
+        if (job.isPresent() && job.get().status() == PlayerPowerService.Status.RUNNING) return;
+        require(job.isPresent() && job.get().status() == PlayerPowerService.Status.SUCCESS, "Native job did not succeed: " + job);
+        var node = LeyLinesApi.forLevel(event.getServer().overworld()).power();
+        long after = node.quoteAt(anchor.getX(), anchor.getY(), anchor.getZ()).orElseThrow().account().currencies().get(AETHER);
+        require(after - beforeUnits == 1000 && finished == 1, "Timed conversion amount or completion event differs");
+        System.out.println("PLAYER_ENERGY_NATIVE_TICKS_PASS elapsed=" + elapsed + " units=" + (after-beforeUnits));
+        timed = null;
+        event.getServer().halt(false);
+    }
 
     static void run(ServerStartedEvent event) {
         if (!Boolean.getBoolean("skysleylines.playerEnergyProbe")) return;
@@ -49,10 +69,23 @@ final class PlayerEnergyProbe {
         require(node.convertAt(x, y, z, AETHER, MagicAmount.ONE, ACCEPT).succeeded(), "Outer nexus write failed");
         require(power.inspect(player).pools().get(AETHER).balance() == 4 && checks[0] == 2, "Protection checks were skipped");
         System.out.println("PLAYER_ENERGY_JAVA_PROTECTION_PASS");
+        var level = server.overworld();
+        level.getChunk(x >> 4, z >> 4);
+        level.setChunkForced(x >> 4, z >> 4, true);
+        anchor = new net.minecraft.core.BlockPos(x, y, z);
+        beforeUnits = node.quoteAt(x,y,z).orElseThrow().account().currencies().get(AETHER);
+        MinecraftForge.EVENT_BUS.addListener((PlayerPowerEvent.JobFinished done) -> {
+            if (done.job().consumer().equals(ACCEPT) && done.job().operation() == PlayerPowerService.Operation.CONVERT) finished++;
+        });
+        var submission = power.convert(level, anchor, AETHER, MagicAmount.ONE,
+                PlayerPowerService.Timing.duration(10), ACCEPT);
+        require(submission.status() == PlayerPowerService.Status.RUNNING, "Native timed conversion rejected: " + submission.status());
+        timed = power;
+        timedId = submission.jobId().orElseThrow();
     }
 
     private static PowerRequest.Consumer source(String path) {
-        return new PowerRequest.Consumer(new ResourceLocation("leyruntimeprobe", path));
+        return new PowerRequest.Consumer(ResourceLocation.fromNamespaceAndPath("leyruntimeprobe", path));
     }
 
     private static void require(boolean condition, String message) {

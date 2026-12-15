@@ -13,8 +13,8 @@ import zone.moddev.mc.skysleylines.core.NexusLedger;
 
 class NexusLedgerTest {
     static final NexusId NODE = new NexusId("minecraft:overworld", -1, 0, 0, 1);
-    static final ResourceLocation MANA = new ResourceLocation("mage:mana"), AETHER = new ResourceLocation("tech:aether");
-    static final PowerRequest.Consumer CONSUMER = new PowerRequest.Consumer(new ResourceLocation("tech:plant"));
+    static final ResourceLocation MANA = ResourceLocation.parse("mage:mana"), AETHER = ResourceLocation.parse("tech:aether");
+    static final PowerRequest.Consumer CONSUMER = new PowerRequest.Consumer(ResourceLocation.parse("tech:plant"));
     static NexusLedger ledger() {
         var l = new NexusLedger(200); l.bindCurrencies(Map.of(MANA, MagicAmount.of(10), AETHER, MagicAmount.of(1000))); return l;
     }
@@ -81,7 +81,7 @@ class NexusLedgerTest {
         var l = ledger(); var before = l.entries();
         assertEquals(INVALID_AMOUNT, tx(l, 0, CONVERT, 0).status());
         assertEquals(INVALID_AMOUNT, tx(l, 0, SPEND, MANA, MagicAmount.fraction(1, 2)).status());
-        assertEquals(UNKNOWN_CURRENCY, tx(l, 0, CONVERT, new ResourceLocation("absent:coin"), MagicAmount.ONE).status());
+        assertEquals(UNKNOWN_CURRENCY, tx(l, 0, CONVERT, ResourceLocation.parse("absent:coin"), MagicAmount.ONE).status());
         assertEquals(before, l.entries());
         var huge = new NexusLedger(200); huge.bindCurrencies(Map.of(MANA, MagicAmount.of(Long.MAX_VALUE)));
         assertTrue(tx(huge, 0, CONVERT, 1).succeeded()); before = huge.entries();
@@ -169,7 +169,7 @@ class NexusLedgerTest {
     @Test void corruptRestoredAccountsAreRejected() {
         var l = ledger();
         assertThrows(IllegalArgumentException.class, () -> l.restore(NODE, new NexusLedger.Balance(20, MagicAmount.of(20), Map.of(MANA, 1L), 0)));
-        assertThrows(IllegalArgumentException.class, () -> l.restore(NODE, new NexusLedger.Balance(20, MagicAmount.ZERO, Map.of(new ResourceLocation("unknown:coin"), 1L), 0)));
+        assertThrows(IllegalArgumentException.class, () -> l.restore(NODE, new NexusLedger.Balance(20, MagicAmount.ZERO, Map.of(ResourceLocation.parse("unknown:coin"), 1L), 0)));
         l.restore(NODE, new NexusLedger.Balance(20, MagicAmount.ZERO, Map.of(), 0));
         assertThrows(IllegalStateException.class, () -> l.quote(NODE, 19, 0));
         assertThrows(IllegalArgumentException.class, () -> l.restore(NODE, new NexusLedger.Balance(20, MagicAmount.ZERO, Map.of(), 0)));

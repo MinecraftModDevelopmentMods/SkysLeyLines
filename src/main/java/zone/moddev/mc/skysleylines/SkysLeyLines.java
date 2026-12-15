@@ -62,11 +62,11 @@ public final class SkysLeyLines {
             ENTITIES.register("energy_orb", () -> EntityType.Builder.of(EnergyOrb::new, MobCategory.MISC)
                     .sized(0.45F, 0.5F).clientTrackingRange(4).noSummon().noSave().build(MOD_ID + ":energy_orb"));
 
-    public SkysLeyLines() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        var container = ModLoadingContext.get();
+    public SkysLeyLines(FMLJavaModLoadingContext context) {
+        IEventBus bus = context.getModEventBus();
+        var container = context;
         LeyPackets.register();
-        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> zone.moddev.mc.skysleylines.client.DowsingClient.register(bus));
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> zone.moddev.mc.skysleylines.client.DowsingClient.register(bus, context));
         ENTITIES.register(bus);
         ITEMS.register(bus);
         container.registerConfig(ModConfig.Type.COMMON, LeyConfig.SPEC);

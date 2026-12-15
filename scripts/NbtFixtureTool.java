@@ -7,7 +7,7 @@ public final class NbtFixtureTool {
         Path file=Path.of(args[1]).toAbsolutePath().normalize();
         Path allowed=Path.of(args[2]).toAbsolutePath().normalize();
         if(!file.startsWith(allowed)) throw new IllegalArgumentException("Fixture escaped validation root");
-        CompoundTag root=NbtIo.readCompressed(file.toFile());
+        CompoundTag root=NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
         if(args[0].equals("inspect-ley")) {
             System.out.println(root.getCompound("data"));
             return;
@@ -45,14 +45,14 @@ public final class NbtFixtureTool {
             player.put("abilities", abilities);
             ListTag inventory=new ListTag();
             for(int slot=0;slot<2;slot++) {
-                CompoundTag item=new CompoundTag(); item.putByte("Slot",(byte)slot); item.putByte("Count",(byte)1);
+                CompoundTag item=new CompoundTag(); item.putByte("Slot",(byte)slot); item.putInt("count",1);
                 item.putString("id",slot==0?"skysleylines:dowsing_rods":"skysleylines:ley_meter"); inventory.add(item);
             }
             player.put("Inventory",inventory); player.putInt("SelectedItemSlot",0);
         } else if(args[0].equals("unsupported")) {
             root.getCompound("data").putInt("schema",99);
         } else throw new IllegalArgumentException("Unknown fixture mode");
-        NbtIo.writeCompressed(root,file.toFile());
+        NbtIo.writeCompressed(root,file);
         System.out.println("Prepared disposable "+args[0]+" fixture: "+file);
     }
 }

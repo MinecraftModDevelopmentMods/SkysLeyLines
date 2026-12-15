@@ -47,13 +47,13 @@ class DowsingTest {
         assertTrue(Float.isFinite(before));
     }
     @Test void staleOrDifferentDimensionPacketsNeverKeepCrossedRods() {
-        var id=UUID.randomUUID(); var overworld=new ResourceLocation("minecraft:overworld");
+        var id=UUID.randomUUID(); var overworld=ResourceLocation.parse("minecraft:overworld");
         DowsingSignals.clear();
         var crossed=new DowsingReading(DowsingReading.NEXUS,0);
         DowsingSignals.receive(new DowsingPayload(id,overworld,crossed),100);
         assertEquals(crossed,DowsingSignals.read(id,overworld,120));
         assertEquals(DowsingReading.STILL,DowsingSignals.read(id,overworld,121));
-        assertEquals(DowsingReading.STILL,DowsingSignals.read(id,new ResourceLocation("minecraft:the_nether"),105));
+        assertEquals(DowsingReading.STILL,DowsingSignals.read(id,ResourceLocation.parse("minecraft:the_nether"),105));
         assertEquals(DowsingReading.STILL,DowsingSignals.read(id,overworld,99));
         DowsingSignals.clear();
         assertEquals(DowsingReading.STILL,DowsingSignals.read(id,overworld,105));

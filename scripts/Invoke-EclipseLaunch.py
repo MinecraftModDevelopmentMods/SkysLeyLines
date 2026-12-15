@@ -39,8 +39,8 @@ def main():
         raise ValueError('Use a simple validation name')
     run = PROJECT / 'build/validation' / options.name
     run.mkdir()  # Never overwrite an earlier receipt or a user world.
-    launch_dir = options.launch_directory or PROJECT / '.eclipse/configurations'
-    launch = ET.parse(launch_dir / f'SkysLeyLines - run{options.side}Slim.launch').getroot()
+    launch_dir = options.launch_directory or PROJECT
+    launch = ET.parse(launch_dir / f'run{options.side}.launch').getroot()
     values = {entry.get('key'): entry.get('value') for entry in launch.findall('stringAttribute')}
     vm = arguments(values['org.eclipse.jdt.launching.VM_ARGUMENTS'])
     game = arguments(values['org.eclipse.jdt.launching.PROGRAM_ARGUMENTS'])

@@ -1,5 +1,5 @@
 modLoader="javafml"
-loaderVersion="[47,)"
+loaderVersion="[52,)"
 license="LGPL-2.1"
 [[mods]]
 modId="leyruntimeprobe"
@@ -8,6 +8,6 @@ displayName="Ley Lines disposable runtime consumer"
 [[dependencies.leyruntimeprobe]]
 modId="skysleylines"
 mandatory=true
-versionRange="[0.5.6.120011]"
+versionRange="[0.5.6.121011]"
 ordering="AFTER"
 side="BOTH"

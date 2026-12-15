@@ -6,16 +6,18 @@ import net.minecraft.world.entity.Entity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.SimpleChannel;
 import zone.moddev.mc.skysleylines.item.LeyMeter;
 
 /** Strictly versioned Forge transport. Readings are clientbound; meter requests carry no coordinates. */
 public final class LeyPackets {
-    private static final String VERSION = "forge-1.20.1-4";
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            new ResourceLocation("skysleylines", "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+    // Target-specific native Forge protocol: Minecraft 1.21.1, payload layout 4.
+    private static final int VERSION = 12101104;
+    private static final SimpleChannel CHANNEL = ChannelBuilder
+            .named(ResourceLocation.fromNamespaceAndPath("skysleylines", "main"))
+            .networkProtocolVersion(VERSION).simpleChannel();
     private LeyPackets() {}
 
     public static void register() {
@@ -26,7 +28,7 @@ public final class LeyPackets {
                 .encoder((value, buf) -> SpectatorMeterRequest.CODEC.encode(buf, value))
                 .decoder(SpectatorMeterRequest.CODEC::decode)
                 .consumerMainThread((value, context) -> {
-                    ServerPlayer player = context.get().getSender();
+                    ServerPlayer player = context.getSender();
                     if (player != null) LeyMeter.spectatorUse(player, value.hand());
                 }).add();
     }
@@ -39,10 +41,10 @@ public final class LeyPackets {
     }
 
     public static void sendToPlayer(ServerPlayer player, Object packet) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+        CHANNEL.send(packet, PacketDistributor.PLAYER.with(player));
     }
     public static void sendToPlayersTrackingEntityAndSelf(Entity entity, Object packet) {
-        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), packet);
+        CHANNEL.send(packet, PacketDistributor.TRACKING_ENTITY_AND_SELF.with(entity));
     }
-    public static void sendToServer(Object packet) { CHANNEL.sendToServer(packet); }
+    public static void sendToServer(Object packet) { CHANNEL.send(packet, PacketDistributor.SERVER.noArg()); }
 }

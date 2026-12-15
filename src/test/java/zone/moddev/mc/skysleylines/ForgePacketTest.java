@@ -17,7 +17,7 @@ class ForgePacketTest {
         var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
             var player = UUID.randomUUID();
-            var dimension = new ResourceLocation("minecraft:overworld");
+            var dimension = ResourceLocation.parse("minecraft:overworld");
             for (int mode = 0; mode <= 2; mode++) for (float bearing : new float[]{-180, -0.5f, 0, 180}) {
                 var payload = new DowsingPayload(player, dimension, new DowsingReading(mode, bearing));
                 DowsingPayload.CODEC.encode(buffer, payload);
