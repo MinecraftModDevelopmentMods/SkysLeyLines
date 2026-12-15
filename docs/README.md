@@ -1,5 +1,8 @@
 # Sky’s Ley Lines documentation
 
+**Forge 1.21.1:** KubeJS has no published build for this loader/version. Any KubeJS sections below are reference material for the supported Forge 1.20.1 and NeoForge 1.21.1 branches. This JAR ships no KubeJS plugin. Java APIs, server config, policy datapacks and commands remain available.
+
+
 Sky’s Ley Lines adds a seed-derived magical field to the Overworld. Players can find it with dowsing rods. Mods and packs can build on the field, share a nexus’s reserve, and give players Ley Vision.
 
 Start with the guide for what you want to do.

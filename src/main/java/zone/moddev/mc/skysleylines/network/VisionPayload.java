@@ -10,7 +10,7 @@ import zone.moddev.mc.skysleylines.core.VisionGeometry;
 
 /** Clientbound only. An empty patch clears any previous view. */
 public record VisionPayload(ResourceLocation dimension, VisionGeometry geometry, LeyVisionStyle style) {
-    public static final ResourceLocation TYPE = new ResourceLocation("skysleylines:vision");
+    public static final ResourceLocation TYPE = ResourceLocation.parse("skysleylines:vision");
     public static final PacketCodec<VisionPayload> CODEC =
             PacketCodec.of(VisionPayload::write, VisionPayload::read);
 

@@ -25,13 +25,13 @@ class LeyWorldDataTest {
         int baseCapacity = 7000;
         assertTrue(oldLedger.transact(node, baseCapacity, 100,
                 NexusLedgerTest.request(PowerRequest.Operation.CONVERT, currency, MagicAmount.of(80)), NexusLedger.NO_HOOKS).succeeded());
-        var before = data.save(new CompoundTag());
+        var before = data.save(new CompoundTag(), null);
         assertThrows(IllegalStateException.class, () -> data.applyPoolSettings(0, 100, () -> {
             throw new IllegalStateException("test backup failure");
         }));
-        assertEquals(before, data.save(new CompoundTag()));
+        assertEquals(before, data.save(new CompoundTag(), null));
         data.applyPoolSettings(0, 100, () -> assertEquals(7000, oldLedger.quote(node, baseCapacity, 100).capacity()));
-        var scaled = data.save(new CompoundTag());
+        var scaled = data.save(new CompoundTag(), null);
         assertEquals(6, scaled.getInt("schema"));
         assertFalse(scaled.contains("pins"));
         assertFalse(scaled.contains("playerEnergy"));
@@ -55,7 +55,7 @@ class LeyWorldDataTest {
         assertEquals(MagicAmount.of(70), ledger.quote(untouched, baseCapacity, 14000).raw());
         tick.set(14000);
         loaded.applyPoolSettings(0, NexusLedger.CAPACITY_SCALE_ONE, () -> {});
-        var reset = loaded.save(new CompoundTag());
+        var reset = loaded.save(new CompoundTag(), null);
         assertEquals(6, reset.getInt("schema"));
         var restored = LeyWorldData.load(reset, tick::get).ledger();
         assertEquals(7000, restored.quote(node, baseCapacity, 14000).capacity());
@@ -68,8 +68,8 @@ class LeyWorldDataTest {
         var boundary = new MagicAmount(BigInteger.TEN.pow(LeySaveLimits.MAX_STRING_BYTES - 1), BigInteger.ONE);
         data.configureCurrencies(Map.of(id, boundary));
         var encoded = new ByteArrayOutputStream();
-        NbtIo.writeCompressed(data.save(new CompoundTag()), encoded);
-        var decoded = NbtIo.readCompressed(new ByteArrayInputStream(encoded.toByteArray()));
+        NbtIo.writeCompressed(data.save(new CompoundTag(), null), encoded);
+        var decoded = NbtIo.readCompressed(new ByteArrayInputStream(encoded.toByteArray()), NbtAccounter.unlimitedHeap());
         assertEquals(boundary, LeyWorldData.load(decoded, () -> 0).ledger().rates().get(id));
         var revision = data.ledger().revision();
         var tooLarge = boundary.multiply(MagicAmount.of(10));
@@ -89,19 +89,19 @@ class LeyWorldDataTest {
         data.configureCurrencies(Map.of(currency, MagicAmount.of(10)));
         assertTrue(NexusLedgerTest.tx(data.ledger(), 100, PowerRequest.Operation.CONVERT, 20).succeeded());
         assertTrue(NexusLedgerTest.tx(data.ledger(), 100, PowerRequest.Operation.SPEND, 150).succeeded());
-        var before = data.save(new CompoundTag());
+        var before = data.save(new CompoundTag(), null);
         assertEquals(2, before.getInt("schema"));
         tick.set(103);
         assertThrows(IllegalStateException.class, () -> data.applyRechargeOverride(80, () -> {
             throw new IllegalStateException("test backup failure");
         }));
-        assertEquals(before, data.save(new CompoundTag()));
+        assertEquals(before, data.save(new CompoundTag(), null));
         var originalEntries = data.ledger().entries();
         data.applyRechargeOverride(80, () -> {
             assertEquals(200, data.ledger().rechargeTicks());
             assertEquals(originalEntries, data.ledger().entries());
         });
-        var upgraded = data.save(new CompoundTag());
+        var upgraded = data.save(new CompoundTag(), null);
         assertEquals(3, upgraded.getInt("schema"));
         var loaded = LeyWorldData.load(upgraded, tick::get);
         assertEquals(profile, loaded.profile());
@@ -110,7 +110,7 @@ class LeyWorldDataTest {
         assertEquals(50, loaded.ledger().quote(node, 20, 103).currency(currency));
         tick.set(106);
         loaded.applyRechargeOverride(0, () -> {});
-        var reset = loaded.save(new CompoundTag());
+        var reset = loaded.save(new CompoundTag(), null);
         assertEquals(3, reset.getInt("schema"));
         var restored = LeyWorldData.load(reset, tick::get);
         assertEquals(200, restored.ledger().rechargeTicks());
@@ -120,14 +120,14 @@ class LeyWorldDataTest {
 
     @Test void currencyIdBoundaryRoundTripsAndAnOversizedIdCannotRegister() throws Exception {
         String path = "x".repeat(LeySaveLimits.MAX_STRING_BYTES - 2);
-        var id = new ResourceLocation("p", path);
+        var id = ResourceLocation.fromNamespaceAndPath("p", path);
         var data = new LeyWorldData(LeyProfile.DEFAULT, () -> 0);
         data.configureCurrencies(Map.of(id, MagicAmount.ONE));
         var encoded = new ByteArrayOutputStream();
-        NbtIo.writeCompressed(data.save(new CompoundTag()), encoded);
-        var decoded = NbtIo.readCompressed(new ByteArrayInputStream(encoded.toByteArray()));
+        NbtIo.writeCompressed(data.save(new CompoundTag(), null), encoded);
+        var decoded = NbtIo.readCompressed(new ByteArrayInputStream(encoded.toByteArray()), NbtAccounter.unlimitedHeap());
         assertEquals(Map.of(id, MagicAmount.ONE), LeyWorldData.load(decoded, () -> 0).ledger().rates());
-        var oversized = new ResourceLocation("p", path + "x");
+        var oversized = ResourceLocation.fromNamespaceAndPath("p", path + "x");
         var registry = new ParadigmRegistry();
         var definition = new Paradigm<>(NexusLedgerTest.MANA, null,
                 java.util.List.of(new Paradigm.Currency(oversized, () -> MagicAmount.ONE)));
@@ -155,7 +155,7 @@ class LeyWorldDataTest {
         var id=new NexusId("minecraft:overworld",-1,0,0,1);
         original.configureCurrencies(java.util.Map.of(NexusLedgerTest.MANA, MagicAmount.of(10)));
         original.ledger().transact(id,10000,100,NexusLedgerTest.request(PowerRequest.Operation.CONVERT,NexusLedgerTest.MANA,MagicAmount.of(5000)),zone.moddev.mc.skysleylines.core.NexusLedger.NO_HOOKS);
-        var loaded=LeyWorldData.load(original.save(new CompoundTag()),()->100);
+        var loaded=LeyWorldData.load(original.save(new CompoundTag(),null),()->100);
         assertEquals(profile,loaded.profile());
         assertNotEquals(LeyProfile.DEFAULT,loaded.profile());
         assertEquals(original.ledger().entries(),loaded.ledger().entries());
@@ -163,20 +163,20 @@ class LeyWorldDataTest {
     @Test void queryDoesNotDirtyDataOrChangeEncodedState() {
         var original=new LeyWorldData(LeyProfile.DEFAULT,()->0);
         var id=new NexusId("minecraft:overworld",-1,0,0,1);
-        var before=original.save(new CompoundTag());
+        var before=original.save(new CompoundTag(),null);
         original.ledger().quote(id,10000,500);
         assertFalse(original.isDirty());
-        assertEquals(before,original.save(new CompoundTag()));
+        assertEquals(before,original.save(new CompoundTag(),null));
     }
     @Test void unknownVersionsAndMissingFieldsCannotBecomeFreshDefaults() {
-        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->0).save(new CompoundTag());
+        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->0).save(new CompoundTag(),null);
         tag.putInt("schema",99);
         assertThrows(IllegalStateException.class,()->LeyWorldData.load(tag,()->0));
         tag.putInt("schema",1); tag.remove("profile");
         assertThrows(IllegalArgumentException.class,()->LeyWorldData.load(tag,()->0));
     }
     @Test void malformedListCannotSilentlyDiscardExistingBalances() {
-        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->0).save(new CompoundTag());
+        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->0).save(new CompoundTag(),null);
         var invalid=new ListTag(); invalid.add(StringTag.valueOf("not a balance")); tag.put("balances",invalid);
         assertThrows(IllegalArgumentException.class,()->LeyWorldData.load(tag,()->0));
     }
@@ -184,14 +184,14 @@ class LeyWorldDataTest {
         var data=new LeyWorldData(LeyProfile.DEFAULT,()->0);
         data.configureCurrencies(java.util.Map.of(NexusLedgerTest.MANA,MagicAmount.of(10)));
         data.ledger().transact(NexusLedgerTest.NODE,20,0,NexusLedgerTest.request(PowerRequest.Operation.CONVERT,NexusLedgerTest.MANA,MagicAmount.of(20)),zone.moddev.mc.skysleylines.core.NexusLedger.NO_HOOKS);
-        var loaded=LeyWorldData.load(data.save(new CompoundTag()),()->100000);
+        var loaded=LeyWorldData.load(data.save(new CompoundTag(),null),()->100000);
         loaded.configureCurrencies(java.util.Map.of());
         assertEquals(200,loaded.ledger().quote(NexusLedgerTest.NODE,20,100000).currency(NexusLedgerTest.MANA));
         assertEquals(MagicAmount.ZERO,loaded.ledger().quote(NexusLedgerTest.NODE,20,100000).raw());
         assertEquals(MagicAmount.of(20),loaded.ledger().quote(NexusLedgerTest.NODE,20,100000).total());
     }
     @Test void legacyUpgradeKeepsExactFractionTimestampProfileAndIdentity() {
-        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->100).save(new CompoundTag());
+        var tag=new LeyWorldData(LeyProfile.DEFAULT,()->100).save(new CompoundTag(),null);
         tag.putInt("schema",1); tag.remove("rates"); tag.remove("revision");
         var row=new CompoundTag(); row.putString("dimension","minecraft:overworld");
         row.putInt("ax",-1); row.putInt("az",0); row.putInt("bx",0); row.putInt("bz",1);
@@ -199,13 +199,13 @@ class LeyWorldDataTest {
         var rows=new ListTag(); rows.add(row); tag.put("balances",rows);
         var loaded=LeyWorldData.load(tag,()->100);
         assertEquals(MagicAmount.of(7).add(MagicAmount.fraction(125,24000)),loaded.ledger().quote(NexusLedgerTest.NODE,20,100).raw());
-        assertTrue(loaded.isDirty()); assertEquals(2,loaded.save(new CompoundTag()).getInt("schema"));
+        assertTrue(loaded.isDirty()); assertEquals(2,loaded.save(new CompoundTag(),null).getInt("schema"));
         row.putLong("remainder",24000);
         assertThrows(IllegalArgumentException.class,()->LeyWorldData.load(tag,()->100));
     }
     @Test void duplicateRatesInvalidAmountsAndOverCapacityCannotResetData() {
         var data=new LeyWorldData(LeyProfile.DEFAULT,()->0); data.configureCurrencies(java.util.Map.of(NexusLedgerTest.MANA,MagicAmount.ONE));
-        var tag=data.save(new CompoundTag()); var rates=tag.getList("rates",Tag.TAG_COMPOUND);
+        var tag=data.save(new CompoundTag(),null); var rates=tag.getList("rates",Tag.TAG_COMPOUND);
         rates.add(rates.getCompound(0).copy());
         assertThrows(IllegalArgumentException.class,()->LeyWorldData.load(tag,()->0));
         rates.remove(1); rates.getCompound(0).getCompound("rate").putString("denominator","0");

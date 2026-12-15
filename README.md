@@ -12,14 +12,14 @@ Open **Mods → Sky’s Ley Lines → Config** to set up new-world defaults. In 
 
 ## Build on it
 
-A nexus has one shared reserve. Mods can register their own currencies, convert raw magic into them, and spend those balances on their own effects. They can also give players personal pools and let them draw from a nexus over time. Pack makers can do the same with optional KubeJS scripts. Start with the [Java quick start](docs/INTEGRATION.md) or the [pack maker guide](docs/MODPACKS.md).
+A nexus has one shared reserve. Mods can register their own currencies, convert raw magic into them, and spend those balances on their own effects. They can also give players personal pools and let them draw from a nexus over time. Pack makers can tune the field and player-energy policies with config and datapacks. Start with the [Java quick start](docs/INTEGRATION.md) or the [pack maker guide](docs/MODPACKS.md).
 
 The [documentation index](docs/README.md) is also in the mod JAR at `META-INF/skysleylines/docs/README.md`.
 
 ## Install
 
-The **0.5.6.120011 beta** is for **Minecraft 1.20.1, Forge 47.4.10 or later in the 47.x line, and Java 17**. Use the same build on the server and clients. The [release notes](release-notes/0.5.6.120011.md) cover this first Forge build. See the [changelog](CHANGELOG.md) for earlier changes.
+The local **0.5.6.121011 release candidate** is for **Minecraft 1.21.1, Forge 52.1.21 or later in the 52.x line, and Java 21**. Use the same build on the server and clients. The [release notes](release-notes/0.5.6.121011.md) cover this first Forge build. See the [changelog](CHANGELOG.md) for earlier changes.
 
-Mod developers can use `zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.120011` from [MMD Maven](https://maven.moddev.zone/releases/). Use ForgeGradle's `fg.deobf` when declaring the dependency. KubeJS support is optional and uses the Forge 1.20.1 versions listed in the [pack maker guide](docs/MODPACKS.md).
+Mod developers can use `zone.moddev.mc.skysleylines:SkysLeyLines:0.5.6.121011` from [MMD Maven](https://maven.moddev.zone/releases/). This candidate is not published yet; use the local JAR override in the [Java guide](docs/INTEGRATION.md). Forge 1.21.1 uses official runtime names, without `fg.deobf`. KubeJS has no published Forge 1.21.1 build; see the [pack maker guide](docs/MODPACKS.md) for the supported alternatives.
 
 If you’re working on the source, use the [Eclipse setup guide](ECLIPSE.md). The Windows development launcher uses a [guarded GLFW runtime](GLFW.md).

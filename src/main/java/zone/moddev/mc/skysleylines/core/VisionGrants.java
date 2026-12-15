@@ -23,10 +23,9 @@ public final class VisionGrants {
     public boolean isEmpty() { return grants.isEmpty(); }
 
     public LeyVisionStyle styleOr(LeyVisionStyle fallback) {
-        LeyVisionStyle resolved = fallback;
-        for (Grant grant : grants.values()) {
-            if (grant.style() != null) resolved = grant.style();
+        for (Grant grant : grants.reversed().values()) {
+            if (grant.style() != null) return grant.style();
         }
-        return resolved;
+        return fallback;
     }
 }

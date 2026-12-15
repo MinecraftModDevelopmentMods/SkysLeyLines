@@ -1,5 +1,8 @@
 # Public API 2
 
+**Forge 1.21.1:** KubeJS has no published build for this loader/version. Any KubeJS sections below are reference material for the supported Forge 1.20.1 and NeoForge 1.21.1 branches. This JAR ships no KubeJS plugin. Java APIs, server config, policy datapacks and commands remain available.
+
+
 Use `zone.moddev.mc.skysleylines.api` from the ordinary mod JAR. Sources and Javadocs accompany it. Use the [integration quick start](INTEGRATION.md) to set up the dependency and choose an entry point.
 
 | Type or call | Contract |
@@ -18,12 +21,12 @@ Each context belongs to its level. Reacquire it after a world reload. The retain
 Register in `FMLCommonSetupEvent.enqueueWork`. Definitions freeze at load complete. Namespaced paradigm and currency IDs must be globally unique. This is a library catalogue, not a Minecraft block/item registry.
 
 ```java
-static final ResourceLocation AETHER = new ResourceLocation("technomancy:aether");
-static final ResourceLocation ELECTRIC = new ResourceLocation("technomancy:electric");
+static final ResourceLocation AETHER = ResourceLocation.parse("technomancy:aether");
+static final ResourceLocation ELECTRIC = ResourceLocation.parse("technomancy:electric");
 
 // In common setup's enqueueWork; myConfig is your typed child-owned config object.
 var paradigm = LeyLinesApi.paradigms().register(new Paradigm<>(
-    new ResourceLocation("technomancy:technomancy"), myConfig,
+    ResourceLocation.parse("technomancy:technomancy"), myConfig,
     List.of(new Paradigm.Currency(AETHER, () -> MagicAmount.of(1000)),
             new Paradigm.Currency(ELECTRIC, () -> MagicAmount.of(10000)))));
 ```
@@ -36,7 +39,7 @@ The paradigm groups shared magic settings and an optional typed extension. The c
 // Server thread, actual machine position. Do not retain across world/server lifecycles.
 var ley = LeyLinesApi.forLevel(serverLevel);
 var power = ley.power();
-var plant = new PowerRequest.Consumer(new ResourceLocation("technomancy:aether_plant"));
+var plant = new PowerRequest.Consumer(ResourceLocation.parse("technomancy:aether_plant"));
 
 var converted = power.convertAt(x, y, z, AETHER, MagicAmount.of(5), plant);
 // Success atomically removes 5 raw and adds 5000 aether to this nexus's account.
@@ -111,7 +114,7 @@ Use `nexusesInChunk(chunkX, chunkZ)` for every centre owned by a chunk, or `LeyL
 Since Sky's Ley Lines 0.4, spells, potions, or equipment can grant a player the same local view as the operator command. Call on the server thread with the connected player's `ServerPlayer`.
 
 ```java
-static final ResourceLocation MAGIC_VISION = new ResourceLocation("technomancy:magic_vision");
+static final ResourceLocation MAGIC_VISION = ResourceLocation.parse("technomancy:magic_vision");
 
 LeyVision.grant(player, MAGIC_VISION, 20 * 60); // One minute at 20 ticks per second.
 // If the effect is dispelled before it expires:
@@ -121,7 +124,7 @@ LeyVision.revoke(player, MAGIC_VISION);
 For a styled effect, use a built-in ID (`skysleylines:river`, `skysleylines:crackle`, `skysleylines:sparkles`, or `skysleylines:glow`) or register a custom variant during mod setup. Use a namespaced ID you own and register it before load completion. Use Sky’s Ley Lines 0.5.0 or later when calling the style API.
 
 ```java
-static final ResourceLocation GOGGLE_STYLE = new ResourceLocation("technomancy:goggle_style");
+static final ResourceLocation GOGGLE_STYLE = ResourceLocation.parse("technomancy:goggle_style");
 
 // During mod setup
 LeyVision.registerStyle(GOGGLE_STYLE, new LeyVisionStyle(

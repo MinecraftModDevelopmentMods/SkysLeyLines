@@ -60,7 +60,7 @@ public final class LeyWorldData extends SavedData {
         // Publish only after validation, so SavedData cannot replace a failed load with defaults.
         if (existing) {
             try {
-                CompoundTag file = NbtIo.readCompressed(path.toFile());
+                CompoundTag file = NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
                 if (!file.contains("data", Tag.TAG_COMPOUND)) throw new IllegalStateException("Missing ley data root");
                 CompoundTag saved = file.getCompound("data");
                 data = load(saved, clock);
@@ -114,7 +114,7 @@ public final class LeyWorldData extends SavedData {
             Path backup = Files.createTempFile(storageDirectory, NAME + "-" + reason + "-", ".dat.bak");
             CompoundTag root = new CompoundTag();
             root.put("data", encode(new CompoundTag()));
-            NbtIo.writeCompressed(root, backup.toFile());
+            NbtIo.writeCompressed(root, backup);
         } catch (IOException failure) {
             throw new IllegalStateException("Ley ledger backup failed (" + reason + "); ledger unchanged", failure);
         }
@@ -174,7 +174,7 @@ public final class LeyWorldData extends SavedData {
                     Files.createDirectories(storageDirectory);
                     Path backup = Files.createTempFile(storageDirectory, NAME + "-before-rates-", ".dat.bak");
                     CompoundTag root = new CompoundTag(); root.put("data", encode(new CompoundTag()));
-                    NbtIo.writeCompressed(root, backup.toFile());
+                    NbtIo.writeCompressed(root, backup);
                 } catch (IOException failure) { throw new IllegalStateException("Rate migration backup failed; ledger unchanged", failure); }
             }
             @Override public void after(RateMigration plan) {
@@ -300,7 +300,7 @@ public final class LeyWorldData extends SavedData {
     static void require(CompoundTag tag, String key, int type) {
         if (!tag.contains(key, type)) throw new IllegalArgumentException("Missing/invalid ley field: " + key);
     }
-    @Override public CompoundTag save(CompoundTag tag) {
+    @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider lookup) {
         ledger.pruneRecovered(Math.max(0, clock.getAsLong()));
         return encode(tag);
     }

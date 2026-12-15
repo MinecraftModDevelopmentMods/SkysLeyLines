@@ -13,7 +13,7 @@ foreach($name in @('eula.txt','server.properties','server.args')){
 }
 $version=(Get-Content -LiteralPath (Join-Path $project 'gradle.properties') | Where-Object {$_ -match '^mod_version='}).Split('=')[1]
 Copy-Item -LiteralPath (Join-Path $project "build\libs\SkysLeyLines-$version.jar") -Destination (Join-Path $target 'mods')
-$java='D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
+$java='D:\GradleCaches\minecraft-mods-shared\jdks\microsoft-21-amd64-windows.2\bin\java.exe'
 $cp=(Get-Content -LiteralPath (Join-Path $project 'build\validation-tools\nbt-classpath.txt') -Raw).Trim()
 $data=Join-Path $target 'world\data\skysleylines.dat'
 & $java -cp $cp NbtFixtureTool unsupported $data (Join-Path $project 'build\validation')

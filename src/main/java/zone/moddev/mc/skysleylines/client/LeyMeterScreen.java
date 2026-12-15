@@ -43,8 +43,7 @@ public final class LeyMeterScreen extends Screen {
     }
 
     @SubscribeEvent
-    public static void tick(ClientTickEvent event) {
-        if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+    public static void tick(ClientTickEvent.Post event) {
         Minecraft client = Minecraft.getInstance();
         var reading = LeyMeterSignals.take(client.player);
         if (reading != null) client.setScreen(new LeyMeterScreen(client.player, reading));
@@ -98,7 +97,7 @@ public final class LeyMeterScreen extends Screen {
             }
             if (reserve.omitted() > 0) add("more", ACCENT, reserve.omitted());
         }
-        scroll = net.minecraft.util.Mth.clamp(scroll, 0, maxScroll());
+        scroll = Math.clamp(scroll, 0, maxScroll());
     }
 
     private void add(String key, int colour, Object... args) {
@@ -112,8 +111,8 @@ public final class LeyMeterScreen extends Screen {
     private static String decimal(double value) { return String.format(Locale.ROOT, "%.4f", value); }
     private int maxScroll() { return Math.max(0, lines.size() * LINE_HEIGHT - (bottom - top - 10)); }
 
-    @Override public boolean mouseScrolled(double x, double y, double vertical) {
-        scroll = net.minecraft.util.Mth.clamp(scroll - (int) (vertical * LINE_HEIGHT * 3), 0, maxScroll());
+    @Override public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        scroll = Math.clamp(scroll - (int) (vertical * LINE_HEIGHT * 3), 0, maxScroll());
         return true;
     }
 
@@ -126,7 +125,7 @@ public final class LeyMeterScreen extends Screen {
             default -> 0;
         };
         if (distance == 0) return super.keyPressed(key, scan, modifiers);
-        scroll = net.minecraft.util.Mth.clamp(scroll + distance, 0, maxScroll());
+        scroll = Math.clamp(scroll + distance, 0, maxScroll());
         return true;
     }
 

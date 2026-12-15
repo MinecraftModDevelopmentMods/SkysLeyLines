@@ -124,11 +124,10 @@ final class LeyConfigSection extends Screen {
         onClose();
     }
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float partial) {
-        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partial);
         graphics.drawCenteredString(font, title, width / 2, 10, 0xffffff);
         for (int index = 0; index < visible.size(); index++) graphics.drawString(font,
                 Component.translatable("config.skysleylines." + visible.get(index).key()), width / 2 - 154, 68 + index * 32, 0xffffff);
-        super.render(graphics, mouseX, mouseY, partial);
     }
     @Override public void onClose() { minecraft.setScreen(parent); }
 }

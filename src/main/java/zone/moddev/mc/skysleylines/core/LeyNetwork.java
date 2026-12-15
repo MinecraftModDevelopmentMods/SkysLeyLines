@@ -15,7 +15,7 @@ public final class LeyNetwork implements LeyFieldSampler {
         }
 
         double fraction(double px, double pz) {
-            return net.minecraft.util.Mth.clamp(((px - x) * dx + (pz - z) * dz) / (dx * dx + dz * dz), 0, 1);
+            return Math.clamp(((px - x) * dx + (pz - z) * dz) / (dx * dx + dz * dz), 0, 1);
         }
 
         double height(double fraction) { return y0 + fraction * (y1 - y0); }

@@ -1,5 +1,8 @@
 # Sky’s Ley Lines 0.5.3.121012 beta
 
+**Forge 1.21.1:** KubeJS has no published build for this loader/version. Any KubeJS sections below are reference material for the supported Forge 1.20.1 and NeoForge 1.21.1 branches. This JAR ships no KubeJS plugin. Java APIs, server config, policy datapacks and commands remain available.
+
+
 This build adds a documentation index and expanded player, operator, and integration guides inside the mod JAR. Open `META-INF/skysleylines/docs/README.md` for the complete map.
 
 | Component | Compatibility |

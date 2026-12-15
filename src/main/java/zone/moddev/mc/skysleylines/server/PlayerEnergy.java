@@ -50,7 +50,7 @@ public final class PlayerEnergy implements PlayerPowerService {
     }
 
     static PowerRequest.Consumer system(String path) {
-        return new PowerRequest.Consumer(new ResourceLocation("skysleylines", path));
+        return new PowerRequest.Consumer(ResourceLocation.fromNamespaceAndPath("skysleylines", path));
     }
     void checkThread() {
         if (!server.isSameThread()) throw new IllegalStateException("Player power requires the server thread");

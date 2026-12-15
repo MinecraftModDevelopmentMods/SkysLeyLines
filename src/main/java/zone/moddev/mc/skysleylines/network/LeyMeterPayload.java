@@ -14,7 +14,7 @@ public record LeyMeterPayload(ResourceLocation dimension, BlockPos position, boo
                               double verticalFactor, double dimensionalResistance, Reserve reserve) {
     public static final int MAX_CURRENCIES = 512;
     public static final int MAX_TEXT = 256;
-    public static final ResourceLocation TYPE = new ResourceLocation("skysleylines:ley_meter");
+    public static final ResourceLocation TYPE = ResourceLocation.parse("skysleylines:ley_meter");
     public static final PacketCodec<LeyMeterPayload> CODEC =
             PacketCodec.of(LeyMeterPayload::write, LeyMeterPayload::read);
 

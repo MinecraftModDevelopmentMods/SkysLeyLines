@@ -1,18 +1,19 @@
 param(
     [string]$RunName='packaged-client',
-    [string]$AssetsDirectory
+    [string]$AssetsDirectory,
+    [switch]$QuickPlay
 )
 $ErrorActionPreference = 'Stop'
 if($RunName -notmatch '^[a-z0-9-]+$'){throw 'Invalid validation runtime name'}
 
-$runtimeRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10-client'
-$fallbackRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-1.20.1-47.4.10-client'
-$java = 'D:\GradleCaches\minecraft-mods-shared\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe'
+$runtimeRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-client-1.21.1-52.1.21'
+$fallbackRoot = 'D:\MinecraftMineralogy\packaged-runtime-cache\forge-client-1.21.1-52.1.0'
+$java = 'D:\GradleCaches\minecraft-mods-shared\jdks\microsoft-21-amd64-windows.2\bin\java.exe'
 $gameDir = Join-Path (Split-Path $PSScriptRoot -Parent) ('build\validation\'+$RunName)
 $libraryDir = Join-Path $runtimeRoot 'libraries'
-$baseJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.20.1\1.20.1.json') | ConvertFrom-Json
-$neoJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.20.1-forge-47.4.10\1.20.1-forge-47.4.10.json') | ConvertFrom-Json
-$nativesDir = Join-Path $fallbackRoot 'natives\1.20.1-forge-47.4.10'
+$baseJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.21.1\1.21.1.json') | ConvertFrom-Json
+$neoJson = Get-Content -Raw (Join-Path $runtimeRoot 'versions\1.21.1-forge-52.1.21\1.21.1-forge-52.1.21.json') | ConvertFrom-Json
+$nativesDir = Join-Path $fallbackRoot 'natives\1.21.1-forge-52.1.0'
 $assetsDir = if ($AssetsDirectory) {
     (Resolve-Path -LiteralPath $AssetsDirectory).Path
 } else {
@@ -95,7 +96,7 @@ $values = @{
     classpath = $classpath
     classpath_separator = [IO.Path]::PathSeparator
     library_directory = $libraryDir
-    version_name = '1.20.1-forge-47.4.10'
+    version_name = '1.21.1-forge-52.1.21'
     auth_player_name = 'LeyLinesProbe'
     game_directory = $gameDir
     assets_root = $assetsDir
@@ -124,8 +125,10 @@ $gameArgs.Add('960')
 $gameArgs.Add('--height')
 $gameArgs.Add('540')
 
-$gameArgs.Add('--quickPlaySingleplayer')
-$gameArgs.Add('Ley Lines Visual')
+if($QuickPlay){
+    $gameArgs.Add('--quickPlaySingleplayer')
+    $gameArgs.Add('Ley Lines Visual')
+}
 Push-Location -LiteralPath $gameDir
 try { & $java @jvmArgs $neoJson.mainClass @gameArgs } finally { Pop-Location }
 exit $LASTEXITCODE

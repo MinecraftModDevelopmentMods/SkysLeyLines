@@ -19,7 +19,7 @@ public final class DowsingRods extends Item {
     }
     public DowsingRods(Properties properties) { super(properties); }
 
-    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level, List<Component> tooltip, TooltipFlag flag) {
+    @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_hands").withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_motion").withStyle(net.minecraft.ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.skysleylines.dowsing_reading").withStyle(net.minecraft.ChatFormatting.GRAY));

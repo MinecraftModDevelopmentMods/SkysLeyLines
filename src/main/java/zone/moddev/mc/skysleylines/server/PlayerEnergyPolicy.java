@@ -40,7 +40,7 @@ final class PlayerEnergyPolicy {
         var resources = server.getResourceManager().listResources(DIRECTORY, id -> id.getPath().endsWith(".json"));
         for (var entry : new TreeMap<>(resources).entrySet()) {
             var id = entry.getKey();
-            var currency = new ResourceLocation(id.getNamespace(),
+            var currency = ResourceLocation.fromNamespaceAndPath(id.getNamespace(),
                     id.getPath().substring(DIRECTORY.length() + 1, id.getPath().length() - 5));
             try (var reader = entry.getValue().openAsReader()) {
                 data.put(currency, checked(parse(reader)));

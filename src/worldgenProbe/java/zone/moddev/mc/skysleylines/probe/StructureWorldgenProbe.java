@@ -203,7 +203,7 @@ final class StructureWorldgenProbe {
     }
 
     private static final class NexusPlacement extends StructurePlacement {
-        static final Codec<NexusPlacement> CODEC = Codec.unit(new NexusPlacement());
+        static final com.mojang.serialization.MapCodec<NexusPlacement> CODEC = com.mojang.serialization.MapCodec.unit(new NexusPlacement());
         NexusPlacement() { super(Vec3i.ZERO, FrequencyReductionMethod.DEFAULT, 1, 0, Optional.empty()); }
         @Override protected boolean isPlacementChunk(ChunkGeneratorStructureState state, int x, int z) {
             return !sites(state.randomState(), x, z, true).isEmpty();
@@ -212,7 +212,7 @@ final class StructureWorldgenProbe {
     }
 
     private static final class NexusStructure extends Structure {
-        static final Codec<NexusStructure> CODEC = simpleCodec(NexusStructure::new);
+        static final com.mojang.serialization.MapCodec<NexusStructure> CODEC = simpleCodec(NexusStructure::new);
         NexusStructure(StructureSettings settings) { super(settings); }
         @Override public StructureType<?> type() { return structure.get(); }
         @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {

@@ -21,7 +21,7 @@ import zone.moddev.mc.skysleylines.server.LeyInspection;
 public final class LeyMeter extends Item {
     public LeyMeter(Properties properties) { super(properties); }
 
-    @Override public void appendHoverText(ItemStack stack, net.minecraft.world.level.Level level, List<Component> lines, TooltipFlag flag) {
+    @Override public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.skysleylines.ley_meter").withStyle(ChatFormatting.GRAY));
     }
 

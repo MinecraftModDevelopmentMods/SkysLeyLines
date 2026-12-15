@@ -9,7 +9,7 @@ import zone.moddev.mc.skysleylines.item.DowsingReading;
 
 /** Server-to-client only. Observer identity/dimension and a bounded qualitative local reading. */
 public record DowsingPayload(UUID player, ResourceLocation dimension, DowsingReading reading) {
-    public static final ResourceLocation TYPE = new ResourceLocation("skysleylines:dowsing");
+    public static final ResourceLocation TYPE = ResourceLocation.parse("skysleylines:dowsing");
     public static final PacketCodec<DowsingPayload> CODEC = PacketCodec.of(
             (buffer, value) -> {
                 buffer.writeUUID(value.player()); buffer.writeResourceLocation(value.dimension());

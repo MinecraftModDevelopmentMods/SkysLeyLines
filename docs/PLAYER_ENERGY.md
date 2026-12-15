@@ -1,5 +1,8 @@
 # Player energy pools
 
+**Forge 1.21.1:** KubeJS has no published build for this loader/version. Any KubeJS sections below are reference material for the supported Forge 1.20.1 and NeoForge 1.21.1 branches. This JAR ships no KubeJS plugin. Java APIs, server config, policy datapacks and commands remain available.
+
+
 Requires Sky’s Ley Lines 0.5.5 or later. The Java API is still version 2.
 
 A child mod decides which currencies each player can hold. A new player has an empty set of pools. A technomancer can have aether while a battle mage has mana, or a character can have both. Each pool holds whole converted units with its own capacity. Players cannot hold raw magic. Their units leave the nexus account when withdrawn and occupy no nexus capacity. Recharging a player draws from currency already converted at that nexus.
@@ -10,9 +13,9 @@ Acquire the service on the server thread. Call this from your progression logic 
 
 ```java
 var service = LeyLinesApi.playerPower(player.serverLevel().getServer());
-var aether = new ResourceLocation("example:aether");
+var aether = ResourceLocation.parse("example:aether");
 var source = new PowerRequest.Consumer(
-        new ResourceLocation("example:class_progression"), Optional.of(player.getUUID()));
+        ResourceLocation.parse("example:class_progression"), Optional.of(player.getUUID()));
 var opened = service.configure(player.getUUID(), aether,
         new PlayerPowerService.Settings(true, 1000, MagicAmount.fraction(3, 2)), source);
 ```

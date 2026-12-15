@@ -22,7 +22,7 @@ import zone.moddev.mc.skysleylines.core.NexusLedger;
 import static zone.moddev.mc.skysleylines.server.NexusPins.State.*;
 
 final class NexusPinCommands {
-    private static final ResourceLocation RECOVERY = new ResourceLocation("skysleylines:pin_recovery");
+    private static final ResourceLocation RECOVERY = ResourceLocation.parse("skysleylines:pin_recovery");
     private NexusPinCommands() {}
 
     static LiteralArgumentBuilder<CommandSourceStack> root() {

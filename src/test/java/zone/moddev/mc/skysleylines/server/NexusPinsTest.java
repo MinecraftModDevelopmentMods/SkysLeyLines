@@ -17,9 +17,9 @@ import static zone.moddev.mc.skysleylines.core.NexusLedger.RecoveryStatus.*;
 
 class NexusPinsTest {
     private static final String DIM = NexusPins.DIMENSION;
-    private static final ResourceLocation PIN = new ResourceLocation("test:deep");
-    private static final ResourceLocation CURRENCY = new ResourceLocation("test:aether");
-    private static final PowerRequest.Consumer CONSUMER = new PowerRequest.Consumer(new ResourceLocation("test:recovery"));
+    private static final ResourceLocation PIN = ResourceLocation.parse("test:deep");
+    private static final ResourceLocation CURRENCY = ResourceLocation.parse("test:aether");
+    private static final PowerRequest.Consumer CONSUMER = new PowerRequest.Consumer(ResourceLocation.parse("test:recovery"));
 
     @Test void chunkQueryUsesHalfOpenBoundsAndNeverSamplesTerrain() {
         var profile = new LeyProfile(257, 32, 64, 128, 10000, 24000);
@@ -41,7 +41,7 @@ class NexusPinsTest {
 
     @Test void deepPinsShareChunkAndUseTheirOwnHeight() {
         var one = pin(PIN, -16, -40, -1, NexusPins.State.ACTIVE);
-        var two = pin(new ResourceLocation("test:other"), -1, 40, -16, NexusPins.State.ACTIVE);
+        var two = pin(ResourceLocation.parse("test:other"), -1, 40, -16, NexusPins.State.ACTIVE);
         var baseline = new LeyNetwork(44, DIM, LeyProfile.DEFAULT, (x, z) -> OptionalInt.of(100), true);
         var field = new LeyNetwork(44, DIM, LeyProfile.DEFAULT, (x, z) -> OptionalInt.of(100), true, List.of(two.nexus(), one.nexus()));
         var chunk = field.nexusesInChunk(-1, -1);
@@ -84,9 +84,9 @@ class NexusPinsTest {
         var data = new LeyWorldData(LeyProfile.DEFAULT, () -> 100);
         data.configureCurrencies(Map.of(CURRENCY, MagicAmount.of(3)));
         var pin = pin(PIN, 0, 20, 0, NexusPins.State.STAGED_ADD);
-        var before = data.save(new CompoundTag());
+        var before = data.save(new CompoundTag(), null);
         assertThrows(IllegalStateException.class, () -> data.stagePin(pin));
-        assertEquals(before, data.save(new CompoundTag()));
+        assertEquals(before, data.save(new CompoundTag(), null));
         assertTrue(data.activePins().isEmpty());
 
         var staged = new NexusPins();
@@ -105,7 +105,7 @@ class NexusPinsTest {
         loaded.stagePin(pin.state(NexusPins.State.STAGED_REMOVE));
         assertEquals(List.of(pin.nexus()), loaded.activePins());
         assertTrue(loaded.pins.activateStaged());
-        var saved = loaded.save(new CompoundTag());
+        var saved = loaded.save(new CompoundTag(), null);
         var restored = LeyWorldData.load(saved, () -> 100);
         assertTrue(restored.activePins().isEmpty());
         assertEquals(2, restored.ledger().entries().get(account).currencies().get(CURRENCY));
@@ -114,7 +114,7 @@ class NexusPinsTest {
         assertThrows(IllegalStateException.class, restored::previewMigration);
         assertEquals("test:deep", saved.getList("balances", Tag.TAG_COMPOUND).getCompound(0).getString("pin"));
         restored.applyPoolSettings(0, 100, () -> {});
-        var scaled = LeyWorldData.load(restored.save(new CompoundTag()), () -> 100);
+        var scaled = LeyWorldData.load(restored.save(new CompoundTag(), null), () -> 100);
         assertTrue(scaled.activePins().isEmpty());
         assertEquals(NexusPins.State.RETIRED, scaled.pins.get(PIN).state());
         assertEquals(2, scaled.ledger().quote(account, capacity, 100).currency(CURRENCY));

@@ -1,6 +1,6 @@
 # Structure generation and nexus pins
 
-Requires the Sky’s Ley Lines 0.5.6.120011 Forge 1.20.1 candidate. A mod can use the same nexus map for structures, ore placement, and gameplay. Operators can add named nexuses to an existing world.
+Requires the Sky’s Ley Lines 0.5.6.121011 Forge 1.21.1 candidate. A mod can use the same nexus map for structures, ore placement, and gameplay. Operators can add named nexuses to an existing world.
 
 ## Place a structure at a nexus
 

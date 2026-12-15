@@ -15,15 +15,15 @@ class LeyMeterTest {
         var reserve = new LeyMeterPayload.Reserve("node", 0.87, "42/7", "7103/11", 8700, 24000, List.of(
                 new LeyMeterPayload.Currency("probe:aether", 9_007_199_254_740_993L, "3/4", true),
                 new LeyMeterPayload.Currency("probe:electric", 0, "10000", false)), 0);
-        var reading = new LeyMeterPayload(new ResourceLocation("minecraft:overworld"),
+        var reading = new LeyMeterPayload(ResourceLocation.parse("minecraft:overworld"),
                 new BlockPos(1166, -22, -743), true, 0.8, 0.4, 0.8, 0.9, 0.2, reserve);
         assertRoundTrip(reading);
     }
 
     @Test void meterPayloadDistinguishesInactiveDimensionFromAnActiveFieldWithoutAnAccount() {
-        assertRoundTrip(new LeyMeterPayload(new ResourceLocation("minecraft:the_nether"), BlockPos.ZERO,
+        assertRoundTrip(new LeyMeterPayload(ResourceLocation.parse("minecraft:the_nether"), BlockPos.ZERO,
                 false, 0, 0, 0, 0, 1, null));
-        assertRoundTrip(new LeyMeterPayload(new ResourceLocation("minecraft:overworld"), BlockPos.ZERO,
+        assertRoundTrip(new LeyMeterPayload(ResourceLocation.parse("minecraft:overworld"), BlockPos.ZERO,
                 true, 0.4, 0.4, 0, 1, 0.6, null));
     }
 
